@@ -1,0 +1,56 @@
+% competency questions:
+
+% ROS Model:
+% - What is the runtime ROS graph?
+% - Is a Node connected to a certain Action Server? If so, what are the nodes in its path?
+
+% Variability:
+% - What are the possible variants of the system?
+% - what are the constraints between variants?
+% - are the variants selectable given the constraints?
+
+% Resolution model:
+% - Is it feasible to perform a resolution action?
+
+% Tactics Model:
+% - What is the expected value of a Measure when applying a tactic rule? ( this is not currently being answered in this model, but in the hypothetical requirement one, perhaps it would be better to move it)
+% - Which tactic rules are valid? (tactics_model.tql)
+% - Which tactic rules affect interface (action) X within a resolution model?? (discover_tactics_model.tql)
+% - Which features does a tactic rule's consequent affect?
+% - Which nodes are connected to node X? (I guess this one should be part of the ROS model)
+% - Which valid and applicable tactic rule maximizes the Requirements in effect objective function? (I guess this is not answered by the tactics model)
+
+% RELAXED model (relaxed_model.tql)
+% - Which requirements are currently in effect?
+% - what is the satisfaction degree of requirement X?
+
+% Hypothetical requirement satisfaction (discover_hypothetical_req_fulfillment.tql)
+% - What is the hypothetical value of measure M if tactic rule Y is applied?
+% - what is the hypothetical satisfaction degree of requirement X if tactic rule Y is applied?
+
+
+
+\newcommand{\arcone}{Which components are currently available in the system?}                                
+\newcommand{\arcthree}{In what state of its lifecycle is each component?}                                       
+\newcommand{\arctwo}{What parameters does each component have and what are their current values?}          
+% \newcommand{\arcfour}{Which nodes are reachable from a given node through the ROS communication graph?}
+
+
+\newcommand{\varone}{What are the constraints between variation points?}
+\newcommand{\vartwo}{What is the current configuration of the variability model?}
+\newcommand{\varthree}{What changes to the current configuration of the variability model does the selection of a set of features entail?}
+
+\newcommand{\resone}{Is it feasible to perform a reconfiguration?}
+\newcommand{\restwo}{Is a resolution feasible? }
+
+\newcommand{\conone}{What is the current value of each context variable?}
+\newcommand{\contwo}{What is the value history of each context variable?}
+\newcommand{\conthree}{What is the architectural provenance of each context variable?}
+\newcommand{\confour}{How similar are two context variables?}
+
+\newcommand{\reqone}{Which requirements are currently in effect?}
+\newcommand{\reqtwo}{What is the current satisfaction degree of each requirement?}
+\newcommand{\reqthree}{How similar are two requirements?}
+
+\newcommand{\tacone}{Which tactics are valid and applicable for a given functionality?}
+\newcommand{\tactwo}{Which adaptation should be performed when a requirement without an effective tactic defined for it is violated?}

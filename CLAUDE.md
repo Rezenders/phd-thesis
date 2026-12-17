@@ -25,6 +25,10 @@ four paper chapters. Start from `.agents/context/manuscript-context.md`.
   the thesis template (layout of tables, listings, equations, figures, floats; line
   breaks; LaTeX plumbing). Do not change content: wording, numbers, results, claims,
   equation meaning, citations, labels. Content changes go to the author first.
+- **Tactical Retreat files are thesis-owned, formatting-only** (`tactical_retreat/sections/`,
+  `tactical_retreat/config/`, `tactical_retreat/figures/`, `tactical_retreat/tables/`,
+  `tactical_retreat/tikz/`). Imported once from the paper on 2026-12-17; do not run
+  `tactical_retreat/import_from_paper.py` again. Same rules as for PLANTA.
 - **Build into `build-agent/`, never `build/`.** The author's VimTeX owns `build/`.
   Use `make BUILD=build-agent build-agent/dissertation.pdf`. Do not run `make clean`.
 - `\planta` means PLANTA everywhere in the thesis.

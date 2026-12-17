@@ -1,16 +1,44 @@
-\chapter{A Tactical Retreat}
-\label{rosa_eval}
+\chapter{Tactical Retreat: Leveraging Runtime Models for Self-Adaptive Robotic Systems}\label{tactical_retreat}
 
 \begin{abstract}
-Sample Abstract.
+\noindent \textit{Context}. Self-adaptive robots promise to be able to mitigate uncertainty at runtime. However, the existing designs for self-adaptive robots often do not account for the process of making an autonomous robotic system self-adaptive. The process requires the stakeholders of the system to make their tacit knowledge of the system explicit and embed this in a design for a self-adaptive robot, all while not necessarily being self-adaptation experts. Furthermore, the capabilities of the self-adaptive system are limited by design-time knowledge of the uncertainties and appropriate adaptations to mitigate their negative effects. This leaves these systems vulnerable to unanticipated scenarios, in which uncertainties have negative effects for which no adaptation helps, or new uncertainties entirely present themselves.
+
+\noindent \textit{Objective}.%
+We aim to design a self-adaptive robotic system using runtime models. The system reasons over runtime models to infer information from the experience of the system during operation, to improve the overall resilience of the system to uncertainty. Additionally, we aim to extend this design to one that can address unanticipated forms of uncertainty, often referred to as `unknown unknowns'. Lastly, we aim to provide a software engineering process for the creation of instances of each model. 
+
+\noindent \textit{Method}.%
+We make use of the design science research methodology. We design and implement three artifacts the first is a design for a self-adaptive system using runtime models to represent a robotic software system. Secondly, we extend the artifact with case-based reasoning in order to address unanticipated uncertainty, with that design constituting a second artifact. The third artifact is a software engineering process for the creation of each runtime model. We validate the engineering process and the resulting models using the simulated SUAVE exemplar for self-adaptive robotics. To evaluate the artifacts, we apply them to a real robot in an industrial setting. Additionally, we evaluate whether case-based reasoning can handle a scenario affected by an unanticipated uncertainty.
+
+\noindent \textit{Results}.%
+The validation shows that by following the proposed software engineering process and using the produced runtime models the resulting self-adaptive system performs comparably to existing approaches. Further, the evaluation shows that through the combination of all three artifacts the resulting self-adaptive system can also address unanticipated uncertainty in the real-world setting. The artifacts are shared as open-source software, and shown to be reusable through their use across two systems.
+
+\noindent \textit{Conclusion}.%
+This paper introduces a comprehensive approach which aims to facilitate a broader increase in the resilience of self-adaptive robotic systems. By combining knowledge representation with case-based reasoning, new knowledge is intelligently gathered to be used as the basis for determining future adaptation behavior.%
 \end{abstract}
 
 \blfootnote{This chapter is a verbatim copy of the paper~\cite{}.
 \begin{itemize}
-    \item ReBeT-MC: A tactical retreat. In the research execution phase, it will be prepared and submitted to a journal TBD.
+    \item Elvin Alberts, \textbf{Gustavo Rezende Silva}, Ilias Gerostathopoulos, and Carlos Hern{\'a}ndez Corbato. ``Tactical Retreat: Leveraging Runtime Models for Self-Adaptive Robotic Systems.'' In preparation for submission to an Elsevier journal. % chktex 38 -- quoted reference style
 \end{itemize}
 }
 
 \newpage
 
+% The files under tactical_retreat/sections/, figures/, tables/ and tikz/ were
+% imported once from the paper sources by tactical_retreat/import_from_paper.py
+% (2026-12-17). They are thesis-owned from then on: formatting-only edits to fit
+% the thesis template; content changes go to the author. Do not re-run the script.
 
+\input{tactical_retreat/sections/introduction}
+\input{tactical_retreat/sections/background}
+\input{tactical_retreat/sections/approach}
+\input{tactical_retreat/sections/evaluation}
+\input{tactical_retreat/sections/discussion}
+\input{tactical_retreat/sections/related-work}
+\input{tactical_retreat/sections/conclusion}
+
+% Appendix of the paper, as the last section of the chapter
+\input{tactical_retreat/sections/appendix}
+
+\section*{Funding}
+This work has received funding from the European Union’s Horizon Europe research and innovation programme under grant agreement No. 101070254 CORESENSE\@.

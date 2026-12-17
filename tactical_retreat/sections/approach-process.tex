@@ -1,0 +1,179 @@
+%! TEX root = ../main_els_sc.tex
+% \gustavo{What if we claim the ``process'' is a main contribution of the paper as well? Like, the process consists of having the types of models we use: context, tactic, requirements, resolution; plus following the steps you defined, we could give it a name like "tactical planning" or whatever, then we say TacticalRetreat is an instantiation of the method/process. Maybe it is hard to frame the process as a contribution because people already discussed similar things. This might make it easier for us to ``sell'' the paper. Something ``similar'' to ENTRUST and ActiveFORMS. Then we could move the `` process'' description to a section before the approach section and make it generic}
+
+In this section we propose a process for applying \approachname to an autonomous robotic system. We invite the engineers of autonomous robotic systems to engage in a tactical retreat to increase the resilience of their systems. We assume there is a preexisting autonomous robotic system, which has a mission consisting of one or more tasks to perform, for which key performance indicators~(KPIs) are defined to quantify the system's performance. \Cref{tr:fig:tr_process} provides an overview of the entire process. We now explain how to apply each step of the process.
+
+\input{tactical_retreat/sections/tr_process}
+
+% \noindent The process consists of 7 steps:
+% \begin{enumerate}
+%     \item \TRstepone 
+%     \item \TRsteptwo
+%     \item \TRstepthree
+%     \item \TRstepfour
+%     \item \TRstepfive 
+%     \item \TRstepsix
+%     \item \TRstepseven
+% \end{enumerate}
+
+% To explain the process further, we make use of an example system, the established SUAVE exemplar~\cite{suave}.  SUAVE consists of an autonomous underwater vehicle (AUV) assigned to find and inspect a pipeline in an environment where water visibility is constantly changing. The AUV starts its mission in a location close to where the pipeline is supposed to be but without the knowledge of where exactly the pipeline is located, mimicking a real-life deployment. While the AUV operates it can be impacted by thruster failures which degrade its path following capability, a realistic possibility for real AUVs operating in the wild.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{tactical_retreat/figures/TR_Process_diagram.pdf}
+    \caption{Overview of the Tactical Retreat Process}
+    \label{tr:fig:tr_process}
+\end{figure}
+
+
+
+\paragraph{Step 1: \TRstepone} 
+As established, self-adaptive systems are affected by uncertainty, for example, sensor readings can become unreliable, or new environmental phenomena can be introduced (like a severe temperature increase). 
+%in SUAVE at design time it is neither certain what the water visibility and pipeline location will be at a specific point in time nor what the operational condition of its thrusters will be. 
+An awareness of uncertainty affecting a system is what leads a stakeholder to consider engaging in a tactical retreat in the first place. Through Step 1, it is necessary to disambiguate which uncertainties remain present at runtime and have not been reasonably addressed for the system at design-time. It is therefore a process of analyzing the operational conditions and determining possible failures and other scenarios that may degrade the KPIs of the system. Determining which uncertainties are affecting the system can be done through qualitative methods involving stakeholders of the system such as a focus group \cite{stewart2007focus} or workshop with end-users and the engineers of the robotic software system. Existing methods for describing uncertainty could be used, such as the taxonomy of uncertainty for self-adaptive systems by Ramirez \etal \cite{ramirez2012taxonomy}. In that work a template for describing uncertainties is provided.
+%For the remainder of this section's explanations, we consider the possibility of one or more thrusters failing as the uncertainty identified.
+
+
+\paragraph{Step 2: \TRsteptwo} 
+KPIs quantify the success criteria for a system's operation. They are a means to quantify the difference that the system makes by existing. A KPI could quantify how quickly a robot performs its tasks, or how accurately it does so, among other things. 
+%The KPIs in the original SUAVE publication are the Search Time and Distance Inspected which refer to how long it took the AUV to find the pipeline, and how much of the pipeline is inspected within the time window.
+Assuming that the autonomous robot system to which the process is being applied was designed according to a set of requirements, this step consists of a process of deciding which of these requirements is sensitive to the uncertainties identified in Step 1. These requirements can then optionally be RELAX-ed~\cite{whittle2010relax} to provide a fuzzy degree of satisfaction rather than a binary one.
+A useful quality requirement is at a high enough level of granularity to allow its satisfaction in multiple ways. There is a risk of creating requirements too specific to envisioned solutions, making them equivalent to a precondition for a specific tactic.
+
+For example the requirement `perform a recovery procedure AS EARLY AS POSSIBLE AFTER component failure' is too specific. This requirement prescribes recovery as the solution, while different solutions may be possible. The system could instead us  an alternative component rather than recover the failed one. A requirement should be at a granularity that captures the degradation in quality caused by component failure. This allows either the recovery procedure or an alternative component to satisfy the requirement.
+
+% This requirement prescribes a solution and obfuscates the desired quality of operation. It is desirable for recovery to take place, as the AUV having a discrepancy between the number functioning thrusters in reality and those commanded by its control algorithm leads to inaccurate movement.
+% A requirement should therefore capture the stakeholder concern of inaccurate movement, and prescribe that the number of functioning thrusters should always align with those used by the control algorithm. This allows a recovery operation to satisfy the requirement, but also opens the door to other solutions such as reconfiguring the control algorithm to use fewer thrusters. We formulate this requirement in \Cref{tr:req:thruster-availability}.
+
+%If we talk about SUAVE extended, we could define something like: "The AUV shall guarantee its battery doesn't  deplete before completing its mission. The AUV shall keep the combined time spent navigating to the recharge station and recharging as few as possible. "
+
+% \begin{relaxbox}{Thrusters Operational}
+% \label{tr:req:thruster-availability}
+
+% The AUV SHALL maintain a number of operational thrusters AS CLOSE AS POSSIBLE TO
+% the number of thrusters required by the active motion controller.
+
+% \textbf{Grammar expression:}
+% SHALL (AS CLOSE AS POSSIBLE TO $q$ $p$)
+
+% \textbf{Formal expression:}
+% $AGF((q - \Delta(p)) \in \fuzzySet)$
+
+% where $p$ is ``the AUV maintains operational thrusters'', \\
+% $\Delta(p) = \thrustersOperational$, \\
+% $q = \requiredByController$, and \\
+% $\fuzzySet = \text{FuzzyLeftShoulder}(foot=1.0, shoulder=0.0)$.
+% \end{relaxbox}
+
+% To limit deviations from the intended path and inefficient navigation, both of which can degrade search and inspection performance, the AUV shall maintain the number of operational thrusters required by its active motion controller whenever possible. 
+
+\paragraph{Step 3: \TRstepthree}
+As the self-adaptive system will be reconfiguring the system's software architecture, this step establishes the representation it uses to do so. It is not mandatory to create and maintain a representation of a system's entire architecture. Rather, only a subset of the architecture related to the functionality affected by the uncertainties identified in Step 1 \textit{needs} to be represented. The user should describe a minimal subset of components which provide the given functionalities. Practically speaking the ROS Model Parser tool\footnote{\url{https://github.com/ipa320/ros2model}} can be used, which is provided as a part of the aforementioned RosTooling. The tool uses runtime introspection to derive the architecture model entries for a running ROS system's components, and provides offline tools for generating descriptions of interface packages. 
+% As for SUAVE we consider that the thrusters may fail and have defined a requirement which captures the effect of this, we consider the software components that rely on the functionality the thrusters provide such as motion planning. Components related to other functionalities do not need to be included in the  model, e.g., tele-operation components. We capture the relevant components in \Cref{tr:lst:exsuaversys}; as can be seen, this consists of a component for monitoring the thrusters and for commanding the robot to follow the pipeline.
+% and the sub-architecture providing that functionality should be captured. 
+
+
+% \begin{lstlisting}[language=ArchitectureRosSystem, style=eclipseStyle, caption={Step 3 - Example Architecture Model DSL Entry}, label={tr:lst:exsuaversys}, captionpos=b]
+% suave:
+%   nodes:
+%     "/thruster_monitor":
+%       from: "suave_monitor./thruster_monitor"
+%       interfaces:
+%         - "diagnostics": pub-> "thruster_monitor::diagnostics"
+%       parameters:
+%         - "thruster_events": "thruster_monitor::thruster_events"
+%           value: ['(1,failure,35)']
+%     "/f_follow_pipeline_node":
+%       from: "suave./f_follow_pipeline_node"
+%       interfaces:
+%         - "pipeline/distance_inspected": pub-> 
+%           "follow_pipeline::pipeline/distance_inspected"
+%         - "pipeline/inspected": pub-> 
+%           "follow_pipeline::pipeline/inspected"
+% \end{lstlisting}
+
+
+\paragraph{Step 4: \TRstepfour}
+Self-adaptation relies on exploiting variability of the system. The correct choices in configuration of the system in accordance with the variability model can lead to mitigating uncertainty and satisfying quality requirements. It is not sufficient for our process to merely expose existing variability \eg the configuration options of a library being reused. Instead, variability should be derived from the abstract variation points (in this case features with children) of each functionality a system provides. The leaves of branches with functionality at the root provide different configurations of that specific functionality, with the combination of all branches providing the overall configuration. The granularity of functionality considered, and the specific functionalities included depend on the mission or tasks assigned to the robot. The variability model should not represent all of what a robot is capable of, rather only what is being affected by uncertainty. Further, the level of granularity can be chosen by the user, they can  be higher-level functionalities \eg navigate, or lower level \eg local planning. 
+% the underwater robot in SUAVE allows functionality such a `move forward' but for the purposes of the mission this is abstracted into the higher level `follow pipeline' which includes constraints on it such as in which direction the robot should move. 
+Having established the functionality, through the possible variants (in this case leaf features) variation points are to be provided for potentially influencing the defined quality requirements. These are variations in how the functionality is provided which specifically impact the QRs defined in Step 2. Depending on the QRs for a system, the relevant variability of functionality may change. For example, two different local planners may impact the accuracy of navigation, but have the same energy footprint.
+
+It could be the case that when introducing certain variants, these have their own quality requirements for the system. For example, one variant may consume a lot of power, which constrains the amount of power the rest of the system may use while it is selected. Therefore in completing Step 4, the user may need to define new quality requirements as was done in Step 2. These requirements would include the aforementioned \textubuntu{FeatureQualifier} concept. The \textubuntu{FeatureQualifier} indicates that the requirement is only enforced when a referenced variant is currently selected. 
+% We describe the variability in \Cref{tr:fig:exsuavevar}, as can be seen, it includes the main functionality which is inspecting pipelines, with that being decomposed into following and searching for the pipeline. There is also the possibility of recovering motion, in case of thruster failure, to address the thrusters operational requirement. While in this case only one variant for that requirement is provided, it is to the system's benefit to include as many potential solutions as possible through the variability model. This allows for defining more tactics in step 6 leading to increasing the potential resilience of the system to uncertainty.
+
+
+% \begin{minipage}{\linewidth}
+% \begin{lstlisting}[language=Variability, style=eclipseStyle, , caption={Example SUAVE Variability}, label={tr:lst:exsuavevar}]]
+%     	selected Feature PIPELINE_INSPECTION id PIPELINE_INSPECTION children {
+%             Feature FOLLOW_PIPELINE,
+%             Feature SEARCH_PIPELINE children { Feature LOW_ALTITUDE }, 
+% 			Feature RECOVER_MOTION
+% \end{lstlisting}
+% \end{minipage}
+
+% \begin{figure}
+%     \centering
+%     % Scale to the text block so the legend/diagram can't overflow the margins.
+%     \resizebox{0.6\linewidth}{!}{\input{suave_example_fm}}
+%     \label{tr:fig:exsuavevar}
+%     \caption{Step 4 - Example Variability}
+% \end{figure}
+
+\paragraph{Step 5: \TRstepfive}
+
+As a separate step, we map the variability to the software architecture. This separates the two concerns and allows the variability model to persist through changes to the architecture of the system, whether that be due to evolution of the system's software or reuse of the variability model for a different system. 
+It should be the case that the components modified for selecting and deselecting the variants are present in the software architecture description made in Step 3. Therefore, in case a necessary component is absent from the description, the user would now append it to the specification produced in Step 3.
+% We describe the resolutions in \Cref{tr:lst:exsuaveres}, as can be seen there is a parameter value for the low altitude feature, while to recover motion the a specific component is either activate or deactivated. During this step, one may potentially revise the model from step three, as the parameters which affect functionality are not necessarily of those same components that reflect the effects of uncertainty.
+
+% \begin{lstlisting}[language=Resolution, style=eclipseStyle, caption={Step 5 - Example Resolution Model Entry}, label={tr:lst:exsuaveres}, captionpos=b]
+% name suave_resolution
+
+% Reconfigurations
+
+% SEARCH_PIPELINE.LOW_ALTITUDE:
+%   select: 
+%    SetParameter(generate_search_path_node,spiral_altitude,1.0)
+
+% PIPELINE_INSPECTION.RECOVER_MOTION:
+% select: SetLifecycleState(/f_maintain_motion_node, ACTIVE)
+% deselect: SetLifecycleState(/f_maintain_motion_node, INACTIVE)
+
+% \end{lstlisting}
+
+
+
+\paragraph{Step 6: \TRstepsix}
+% Once step 5 is completed, it is necessary to define under which conditions variants are chosen to impact QR satisfaction.
+Tactics are a separated and rich manner of defining which variant of each variation point is selected at runtime. Tactics can be conditioned on the values of context variables, the currently selected variants, and the satisfaction of requirements. As the context variables will be defined in the next step, the conditions of the tactics may need to be refined after the completion of Step 7, while a preliminarily idea of them is used for this step. The conditions on the context either serve to distinguish between competing tactics, or narrow down the current effect of uncertainty on the system. In their simplest form the tactics are disconnected from QRs. However, it is possible to also specify tactics which are only considered when a referenced requirement is not satisfied. These are `self-healing tactics' which should through their execution lead to the requirement becoming satisfied (`healing' the system), as opposed to other tactics that \textit{may} affect QR satisfaction. When defining the tactics, they can also be bound to specific functionality where relevant. For our chosen architectural model based on ROS 2 this is done through a reference to a specific ROS 2 action for that functionality as described in Step 3. However, any architectural representative of executing functionality could takes it place. This leads to the self-adaptive system only considering those tactics while that functionality is in use. 
+When multiple functionalities are affected by uncertainty, they will each feature in the variability model produced in Step 4. Therefore, for internal consistency of the self-adaptive system, such as the consideration of the \textubuntu{FeatureQualifier} of a QR, functionality needs to be selected and deselected if it is not always needed. Additionally, it may be that changing between functionality entails architectural modifications, which can be captured as resolutions for selecting the abstract feature corresponding to that functionality. 
+
+% For SUAVE, it is clear that it would not be desirable to recover the thrusters at all times. This adaptation should be predicated on a monitored aspect of the system. In this case, a tactic can be predicated on the thrusters operational requirement being violated. This would be cause for adapting through selecting the recover motion feature. In \Cref{tr:lst:exsuavetac} we describe two tactics along these lines. When the requirement is violated during the SpiralSearch functionality (a ROS 2 action for pipeline searching), the \texttt{start\_recover\_motion} tactic leads to the necessary configuration change in selecting the recover motion feature. Once it is determined that there is no longer a discrepancy between the number of operational thruster and the number in use by the motion planner, represented through the \texttt{operational\_thrusters\_delta} context variable, the feature is unselected. 
+
+%TODO here: explain how to make the different kinds of tactics, action based, self-healing, 
+
+% \begin{lstlisting}[language=Tactic, style=eclipseStyle, label={tr:lst:exsuavetac}, caption={Step 6 - Example Tactics Model DSL Entry}, captionpos=b]
+% ThrustersOperational SpiralSearch {
+% tactic start_recover_motion {
+%     guard {
+%         features(!selected(suave_resolution.RECOVER_MOTION))
+%     }
+%     action {
+%         select_variant(suave_resolution.RECOVER_MOTION)
+%     }
+% };
+
+% tactic end_recover_motion {
+%    	guard {
+%         context(operational_thrusters_delta == 0.0)
+%   		features(selected(suave_resolution.RECOVER_MOTION))
+%    	}
+%    	action {
+%   		unselect_variant(suave_resolution.RECOVER_MOTION)
+%    	}
+% };
+% \end{lstlisting}
+
+\paragraph{Step 7: \TRstepseven}
+Throughout the definition of tactics and requirements, different pieces of information are needed about the robot, its environment, and its mission \ie the context. These pieces of information or context variables are not readily available, but can be derived from the data produced by the system. This step comes last so that when defining requirements and tactics the user thinks of what \textit{could} be useful as information rather than what is already available. The main work of the context model does not lie in its DSL definition but rather the functions it refers to. These functions take the output data of an interface and transform them into values for the context variable. 
+\break
+
+Upon completion of the \approachname process, all the necessary models for establishing a self-adaptive system have been created. When used with an implementation of the knowledge base satisfying the competency questions specified in \Cref{tr:subsec:metamodels} queries for the various questions can be used for self-adaptation.

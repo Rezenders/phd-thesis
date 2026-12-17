@@ -1,0 +1,21 @@
+\sffamily
+\begin{forest}
+	featureDiagram
+	[QualityInspection,concrete[Navigate,concrete,optional[Controlling,concrete,mandatory[Controller,concrete,mandatory[PrimaryController,concrete,mandatory[OmniMPPI,concrete,alternative][DiffMPPI,concrete]][SecondaryController,concrete,optional[RotationShim,concrete,optional]][MaximumVelocity,concrete,mandatory[DefaultVelocity,concrete,alternative][HigherVelocity,concrete]]]][GlobalCostmap,concrete,mandatory[SocialLayer,concrete,optional]][RecoverLidar,concrete,optional]][DetectHumans,concrete,optional]]	
+	\matrix [anchor=north west] at (current bounding box.north east) {
+		\node [placeholder] {}; \\
+	};
+	\matrix [draw=drawColor,anchor=north west] at (current bounding box.north east) {
+		\node [label=center:\underline{Legend:}] {}; \\
+		\node [concrete,label=right:Feature] {}; \\
+		\node [mandatory,label=right:Mandatory] {}; \\
+		\node [optional,label=right:Optional] {}; \\
+			\draw[drawColor] (0.1,0) -- +(-0.2, -0.4);
+			\draw[drawColor] (0.1,0) -- +(0.2,-0.4);
+			\draw[drawColor] (0,-0.2) arc (240:300:0.2);
+		\node [alternative,label=right:Alternative Group] {}; \\
+        \node [inner sep=0pt,label=right:Equivalence] {\(\Leftrightarrow\)}; \\ };
+	\matrix [below=1mm of current bounding box] {
+	\node {\( \text{DiffMPPI} \Leftrightarrow \text{RotationShim} \)}; \\
+	};
+\end{forest}

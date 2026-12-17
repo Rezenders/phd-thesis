@@ -1,0 +1,22 @@
+%% Tactical Retreat chapter: text macros.
+%% Adapted by hand from the paper's preamble.tex and macros.tex (2026-12-17):
+%% only the macros the chapter uses.
+
+\newcommand{\ie}{\emph{i.e.,}\xspace}
+\newcommand{\eg}{\emph{e.g.,}\xspace}
+\newcommand{\etal}{\emph{et~al.}\xspace}
+\newcommand{\approachname}{Tactical Retreat\xspace}
+\newcommand{\numberofmodels}{six\xspace}
+
+% Class-diagram figure. The paper includes the SVG with
+% \includesvg[inkscapelatex=false]; the thesis includes the PDF that the svg
+% package exported from it (same drawing, no -shell-escape needed).
+% The label is prefixed with tr: like every other label of the chapter.
+\newcommand{\svgfigure}[3]{%
+    \begin{figure}[!htb]
+        \centering
+        \includegraphics[width=\linewidth]{#1}
+        \caption{\protect#2}
+        \label{tr:fig:#3}
+    \end{figure}
+}

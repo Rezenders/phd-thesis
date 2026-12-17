@@ -20,7 +20,7 @@ architecture co-adaptation for robotic systems?
 | SUAVE (`suave`) | Exemplar for evaluating self-adaptive robotic systems | partial RQ1.3 |
 | ROSA (`rosa`) | Knowledge-based managing subsystem (MAPE-K, TypeDB), evaluated on SUAVE, shown on AGV and UAV | partial RQ1.1, RQ1.2 |
 | PLANTA (`pddl`) | Ontology-mediated planning for TACA (OWL to PDDL), evaluated on SUAVE and against Cámara et al. | partial RQ1.1, RQ1.2 |
-| Tactical Retreat (`rosa_eval`) | Introduced as "extends ROSA, real robot, thorough evaluation of ROSA" | RQ1.3 |
+| Tactical Retreat (`tactical_retreat`) | Introduced as "extends ROSA, real robot, thorough evaluation of ROSA" | RQ1.3 |
 
 ## Narrative Commitments
 

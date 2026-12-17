@@ -1,0 +1,151 @@
+%% Tactical Retreat chapter: packages and environments.
+%% Adapted by hand from the paper's preamble.tex (2026-12-17). Only what the
+%% chapter uses is kept; packages the thesis class already loads (amsmath,
+%% cleveref, graphicx, xcolor, booktabs, tabularx, multirow, enumitem, caption,
+%% newfloat, placeins, algorithm, algpseudocode, tcolorbox, fontspec) are not
+%% repeated. Dropped from the paper's preamble: minted and svg (they need
+%% -shell-escape; the class diagrams are included as the PDFs the svg package
+%% exported), natbib, the reviewer-comment and type-theory macros, and the
+%% unused InferenceRules environment.
+
+\usepackage{listings}
+\usepackage{mdframed}
+
+% Ubuntu font for meta-model entity names (\textubuntu), as in the paper.
+% LuaLaTeX uses the system-wide Ubuntu font (the static .ttf files the paper
+% repository bundles for XeLaTeX make LuaTeX fail when writing the PDF). Where
+% Ubuntu is not installed, fall back to the sans-serif font of the thesis.
+\IfFontExistsTF{Ubuntu}
+  {\newfontfamily\ubuntufont{Ubuntu}[Scale=0.9]}
+  {\newcommand{\ubuntufont}{\sffamily}}
+\DeclareTextFontCommand{\textubuntu}{\ubuntufont}
+
+% The paper uses the fleqn class option, which defines \mathindent; the thesis
+% centers equations, so define the length for the few manual indents.
+\ifdefined\mathindent\else
+  \newlength{\mathindent}
+  \setlength{\mathindent}{2.5em}
+\fi
+
+% bbm's \mathbbm needs bitmap Metafont fonts; use the unicode-math
+% double-struck alphabet instead.
+\providecommand{\mathbbm}[1]{\mathbb{#1}}
+
+\definecolor{eclipseKeyword}{RGB}{127,0,85}   % purple
+\definecolor{eclipseString}{RGB}{63,127,95}   % greenish
+\definecolor{eclipseComment}{RGB}{63,127,127} % teal-gray
+\definecolor{eclipseBackground}{RGB}{250,250,250} % very light background
+\definecolor{TUDCyan}{HTML}{00A6D6}
+
+\crefname{lstlisting}{Listing}{Listings}
+
+% Boxed RELAX requirements
+\tcbuselibrary{skins}
+\newcounter{relaxreq}
+\renewcommand{\therelaxreq}{\arabic{relaxreq}}
+\crefname{relaxreq}{Requirement}{Requirements}
+\newenvironment{relaxbox}[2][]{%
+  \refstepcounter{relaxreq}%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=white,
+    colframe=TUDCyan,
+    boxrule=0.6pt,
+    arc=2pt,
+    left=6pt,right=6pt,top=6pt,bottom=6pt,
+    fonttitle=\bfseries,
+    colbacktitle=TUDCyan,
+    coltitle=white,
+    title={Relax Requirement~\therelaxreq: #2},
+    #1
+  ]%
+}{%
+  \end{tcolorbox}%
+}
+
+% Feature-model (forest) styles, loaded in the same order as in the paper
+\input{tactical_retreat/figures/partialnav2fm/head}
+\input{tactical_retreat/tikz/fm/fm_tikz}
+
+% DSL listings
+\lstdefinelanguage{Tactic}{
+    morekeywords={name, import, resolution_model, ros_system, tactic, guard, else, select_variant, unselect_variant, AND, OR, condition, action, effect, context, variability, selected, features},
+    sensitive=true,
+    morestring=[b]",
+}
+
+\lstdefinelanguage{Requirements}{
+    morekeywords={Performance, efficiency, Safety, SHALL, OR, AND, AS, MANY, AS, POSSIBLE, CLOSE, TO, NOT, FuzzyRightShoulder, FuzzyLeftShoulder, FuzzyTriangular},
+    sensitive=true,
+    basicstyle=\footnotesize\ttfamily,
+    columns=fullflexible,
+    morestring=[b]",
+}
+
+\lstdefinelanguage{Architecture}{
+    morekeywords={artifacts, node, publishers, type, subscribers, serviceservers, parameters, value, Boolean, String, Double},
+    sensitive=true,
+    morestring=[b]",
+    morestring=[b]'
+}
+
+\lstdefinelanguage{ArchitectureRosSystem}{
+    morekeywords={nodes, from,interfaces, parameters, pub->},
+    sensitive=true,
+    morestring=[b]",
+    morestring=[b]'
+}
+
+\lstdefinelanguage{Variability}{
+    morekeywords={feature_model, name, root, mandatory, selected, Alternative, Feature, id, crossTreeConstraints, children, excludes},
+    sensitive=true,
+    morestring=[b]",
+}
+
+\lstdefinelanguage{Resolution}{
+    morekeywords={name, import, variability_model, ros_system, resolutions, select, SetParameter, SetLifecycleState, deselect, FunctionalMapping, Reconfigurations},
+    sensitive=true,
+    morestring=[b]",
+}
+
+\lstdefinelanguage{Context}{
+    morekeywords={import, ContextVariable, service, function_name, function_args, topic, action, source, origin, publisher, type, float32},
+    sensitive=true,
+    morestring=[b]",
+}
+
+\lstdefinestyle{eclipseStyle}{
+    backgroundcolor=\color{eclipseBackground},
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{eclipseKeyword}\bfseries,
+    stringstyle=\color{eclipseString},
+    commentstyle=\color{eclipseComment}\itshape,
+    showstringspaces=false,
+    tabsize=4,
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{black!30},
+    numbers=left,
+    numberstyle=\tiny\color{black!50},
+    numbersep=5pt,
+    % thesis: wrap lines longer than the (narrower) thesis text width
+    breaklines=true,
+    breakatwhitespace=true
+}
+
+\lstdefinestyle{requirementsStyle}{
+    style=eclipseStyle,
+    language=Requirements,
+    basicstyle=\ttfamily\footnotesize
+}
+
+\lstdefinestyle{tacticStyle}{
+    style=eclipseStyle,
+    language=Tactic,
+    basicstyle=\ttfamily\footnotesize
+}
+
+% Elicited uncertainties (evaluation section)
+\DeclareFloatingEnvironment[name=Uncertainty, listname={List of Uncertainties}]{uncertainty}
+\Crefname{uncertainty}{Uncertainty}{Uncertainties}
+\crefname{uncertainty}{uncertainty}{uncertainties}

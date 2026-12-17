@@ -6,7 +6,7 @@
    - "Distance inspected (s)" in the mission results table gives a distance in seconds.
 3. PLANTA scalability plots: the x-axis labels 800 and 900 overlap (printed page 87). The plot files are generated, so the fix belongs in navigation_planta: drop 900 from xtick.
 4. SUAVE function-designs table: it uses only about 9 of the 12.7 cm text width, so its first column wraps onto three lines. Widening that column would look better.
-5. Outside these chapters: cognitive_architecture.tex:12 has a \cite{} with an empty key.
+5. Outside these chapters: tactical_retreat/tactical_retreat.tex:19 has a \cite{} with an empty key (Tactical Retreat items are in TODO_Tactical_Retreat.md).
 
 - URLs in this thesis have been archived on Archive.org. Their link target in digital editions refers
 to this timestamped version.

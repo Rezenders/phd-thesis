@@ -30,14 +30,16 @@ Paper chapters bring their own macros into one shared preamble.
   ROSA literally).
 - `\plansys`, `\tomasys` come from `pddl/config/macros.tex` and render PlanSys2 and TOMASys.
 - `\red` is redefined by `pddl/config/macros.tex` (`dissertation.tex` relaxes it first).
-- Tactical Retreat macros (`\approachname`, `\aal`, `\adapdec`, `\qrdec`, `\bb`,
-  `\numberofmodels`) are not yet in the thesis preamble. Check for collisions
-  before importing them.
+- Tactical Retreat macros (`\approachname`, `\numberofmodels`, `\ie`, `\eg`, `\etal`,
+  `\svgfigure`, `\textubuntu`) come from `tactical_retreat/config/macros.tex` and
+  `preamble.tex`. `\aal`, `\adapdec`, `\qrdec`, `\bb` were not imported because the
+  chapter does not use them.
 
 ## Labels and Cross-References
 
-- Chapter labels: `introduction`, `suave`, `rosa`, `pddl` (PLANTA), `rosa_eval` (Tactical Retreat), `conclusion`.
-- PLANTA labels all carry the `planta:` prefix (generated).
+- Chapter labels: `introduction`, `suave`, `rosa`, `pddl` (PLANTA), `tactical_retreat` (Tactical Retreat), `conclusion`.
+- PLANTA labels all carry the `planta:` prefix (generated); Tactical Retreat labels
+  carry the `tr:` prefix (imported).
 - Inside the thesis, a reference to another paper of this thesis should point to
   its chapter (`\Cref{rosa}`) in framing chapters. Inside verbatim paper chapters,
   keep the paper's `\cite`.

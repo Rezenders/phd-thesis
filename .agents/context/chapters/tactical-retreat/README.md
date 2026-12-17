@@ -1,14 +1,17 @@
 # Tactical Retreat chapter context
 
-- Thesis chapter: `cognitive_architecture/cognitive_architecture.tex` (label `rosa_eval`).
-  The thesis file is still an outline because the paper has not been imported yet.
+- Thesis chapter: `tactical_retreat/tactical_retreat.tex` (label `tactical_retreat`),
+  with the paper's sections in `tactical_retreat/sections/`. Imported 2026-12-17 from
+  the paper repo's HEAD (`f662103`); see the thesis `paper-model.md` for the import
+  rules (thesis-owned, formatting-only; labels prefixed `tr:`).
 - **Paper status (author, 2026-12-14): complete.** Methodology, evaluation and
   results are final. Treat the paper as the source of truth for what the chapter
   will contain. Do not ask the author to confirm Tactical Retreat content: read the
   paper source or PDF instead.
 - Paper PDF: `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/build/tactical_retreat.pdf`.
-- Paper: "Tactical Retreat: Introducing New Adaptations by Leveraging Runtime Models"
-  (`\approachname` = Tactical Retreat), in preparation for an Elsevier journal.
+- Paper: "Tactical Retreat: Leveraging Runtime Models for Self-Adaptive Robotic Systems"
+  (`\approachname` = Tactical Retreat), by Elvin Alberts, Gustavo Rezende Silva, Ilias
+  Gerostathopoulos and Carlos Hernández Corbato, in preparation for an Elsevier journal.
 - Paper repo (source of truth): `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/`
   (entry `main_els_sc.tex`, job name `tactical_retreat`, sections in `sections/`).
 - Implementation: `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/`. See
@@ -51,8 +54,12 @@ paper text (`sections/evaluation.tex`, `sections/discussion.tex`), which is fina
 
 ## Integration notes
 
-- Paper macros (`\approachname`, `\aal`, `\adapdec`, `\qrdec`, `\bb`, `\numberofmodels`),
-  DSL listing languages, `InferenceRules`, and `\svgfigure` live in the paper's
-  `preamble.tex`/`macros.tex` and are not in the thesis preamble yet.
-- The paper needs `-shell-escape` (minted, Inkscape for `svg`) and Ubuntu fonts.
-  The thesis Makefile does not pass `-shell-escape`.
+- Imported 2026-12-17 by `tactical_retreat/import_from_paper.py` (one-shot; do not
+  re-run). The chapter is thesis-owned from then on: formatting-only edits.
+- Paper macros actually used by the chapter (`\approachname`, `\numberofmodels`,
+  `\ie`, `\eg`, `\etal`, `\svgfigure`, `\textubuntu`), the DSL listing languages and
+  styles, `relaxbox` and the `uncertainty` float live in
+  `tactical_retreat/config/preamble.tex` and `macros.tex`.
+- No `-shell-escape` is needed: minted is not used by the chapter, and the SVG class
+  diagrams are included as the PDFs the paper's svg package exported.
+- Pending items: `editorial/TODO_Tactical_Retreat.md`.

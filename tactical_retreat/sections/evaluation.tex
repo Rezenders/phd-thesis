@@ -1,0 +1,599 @@
+% !TEX root = ../../dissertation.tex
+\section{Validation and Evaluation}
+\label{tr:sec:tr_evaluation}
+
+In this section we cover the validation and evaluation of our proposed approach. In accordance with design science methodology, as a part of the engineering cycle, a designed artifact or treatment is first validated and then evaluated by transferring it to the real world and using it there~\cite{wieringa2014design}.
+Validation is performed prior to implementation (not software implementation) in the real world, in this case, we validate with a simulated robot. Wieringa describes the aim of validation as ``to predict how an artifact will interact with its context, without actually observing an implemented artifact in a real-world context'', rather than evaluation which has the aim ``to investigate how implemented artifacts interact with their real-world context''~\cite{wieringa2014design}.
+
+\subsection{Validation}\label{tr:sec:suave-eval}
+To validate our approach we apply it to the established SUAVE exemplar~\cite{suave}. SUAVE consists of an autonomous underwater vehicle~(AUV) assigned to find and inspect a pipeline in an environment where water visibility is constantly changing and thrusters may fail during operation. The AUV starts its mission in a location close to where the pipeline is supposed to be but without the knowledge of where exactly the pipeline is located, mimicking a real-life deployment.
+
+The goal is to demonstrate that our approach can address the adaptation needs of an existing self-adaptive system
+and that, despite differences in the involved models and runtime mechanisms, it produces results that correspond to the results obtained with other approaches for SUAVE\@. Therefore, we are validating our answers to RQ1 and RQ3, with RQ2 exempted as adaptation scenarios which require runtime adaptation policy improvement (through CBR or otherwise) do not exist in SUAVE\@.
+Although simple in comparison to real life operations, from the perspective of self-adaptive systems, the SUAVE exemplar exposes realistic software interfaces and clear adaptation use cases that are enough to evaluate whether a managing system is capable of performing self-adaptation at runtime  and how managing systems compare regarding reaction time and overall impact on the mission.
+
+This section describes how the SUAVE use case was modeled following the process proposed in this paper and the rationale behind the modeling decisions. Then, it shows how our approach compares to other managing systems given the metrics available in the exemplar: time to find the pipeline, total distance inspected, and adaptation reaction time.
+
+\paragraph{Step 1: Uncertainties}
+
+The SUAVE exemplar contains two uncertainties: unexpected thruster failures and changing water visibility. While the AUV operates, it can be impacted by thruster failures which degrade its path following capability, a realistic possibility for real AUVs operating in the wild. When searching for the pipeline, the AUV cannot detect the pipeline when its altitude exceeds the water visibility range. To mitigate the impact of changing water visibility, the AUV can adapt its search altitude to remain within the water visibility range. However, searching for the pipeline at lower altitudes results in smaller search coverage area which might lead to it taking longer to find the pipeline.
+
+\paragraph{Step 2: Requirements}
+The KPIs in the original SUAVE publication are the Search Time and Distance Inspected, which refer to how long the AUV takes to find the pipeline and how much of the pipeline it inspects within the mission duration.
+As identified in Step~1, one or more thrusters may fail at runtime. From a quality perspective, it is desirable to navigate with all thrusters operational at all times. A discrepancy between the number of operational thrusters and the number assumed by the motion controller can result in inaccurate movement, both while searching for the pipeline and following it. This leads to the \texttt{ThrustersOperational} requirement.
+Additionally, to reduce the time required to find the pipeline, the AUV should maximize the area observable by its sensors throughout the search. This leads to the \texttt{SearchFootprint} requirement. Both quality requirements are specified in \Cref{tr:lst:suavereq}.
+
+\begin{lstlisting}[language=Requirements, style=requirementsStyle, caption={Step 2 - Requirements for SUAVE}, label={tr:lst:suavereq}, captionpos=b]
+ThrustersOperational, Safety:
+  "The number of operational thrusters shall be as close as possible as the number of thrusters required by
+  the motion controller",
+  SHALL (AS CLOSE AS POSSIBLE TO (0, ^ operational_thrusters_delta, FuzzyLeftShoulder(foot=1.0, shoulder=0.0)))
+
+[PipelineSearch] SearchFootprint, Performance efficiency:
+ "The AUV shall observe as much of the search area as possible while searching for the pipeline",
+ SHALL (AS MANY AS POSSIBLE coverage_area)
+\end{lstlisting}
+
+\paragraph{Step 3: Architecture}
+
+The subset of SUAVE's architecture affected by the uncertainties identified in Step~1 comprises the components related to the AUV's navigation functionality, specifically those responsible for thruster recovery and pipeline-search path generation. \Cref{tr:lst:suave_step3} shows a snippet of SUAVE's architectural model.
+
+\begin{lstlisting}[language=ArchitectureRosSystem, style=eclipseStyle, caption={Step 3 - SUAVE Architecture Model}, label={tr:lst:suave_step3}, captionpos=b]
+suave:
+  nodes:
+    "/f_generate_search_path_node":
+      from: "suave./f_generate_search_path_node"
+      parameters:
+        - "spiral_altitude": "spiral_search::spiral_altitude"
+    "/f_maintain_motion_node":
+      from: "suave./f_maintain_motion_node"
+\end{lstlisting}
+
+\paragraph{Step 4: Variability}
+
+\Cref{tr:fig:feature_model_suave} depicts SUAVE's feature model, which captures the variation points expected to affect the satisfaction of the system's QRs.
+When searching for the pipeline, the search altitude can be configured as low, medium, or high. The optional \textit{RecoverMotion} feature can be activated to perform thruster recovery. The \textit{RecoverMotion} variant influences satisfaction of the \texttt{ThrustersOperational} QR, while the search altitude variation point influences satisfaction of the \texttt{SearchFootprint} QR. The \textit{PipelineSearch} feature is added as a \textubuntu{FeatureQualifier} of the \texttt{SearchFootprint} QR, since its satisfaction is only relevant while the AUV searches for the pipeline.
+
+\begin{figure}[h]
+	\centering
+	\input{tactical_retreat/tikz/suave_feature_model/suave_feature_model}
+	\caption{Step~4 - SUAVE Feature Model}\label{tr:fig:feature_model_suave}
+\end{figure}
+
+
+\paragraph{Step 5: Resolution}
+
+The variation points defined in Step~4 are resolved into concrete architectural adaptations through ROS~2 lifecycle transitions and parameter updates. Selecting or deselecting
+\textit{PipelineSearch} and \textit{RecoverMotion} features activates or deactivates their corresponding ROS~2 lifecycle nodes. The search-altitude alternatives are resolved by setting the \texttt{spiral\_altitude} parameter of \texttt{/f\_generate\_search\_path\_node} to $1.0$~m for \textit{LowAltitude}, $2.0$~m for \textit{MediumAltitude}, and $3.0$~m for \textit{HighAltitude}.
+
+% \begin{minipage}{.95\linewidth}
+% 	\begin{lstlisting}[language=Resolution, style=eclipseStyle, basicstyle=\small, label=tr:list:suave_resolution_model, caption=SUAVE's resolution model.]
+% Reconfigurations
+% Task.PipelineSearch :
+% select: SetLifecycleState(
+%   /f_generate_search_path_node, Active)
+% deselect: SetLifecycleState(
+%   /f_generate_search_path_node, Inactive)
+
+% PipelineSearch.LowAltitude :
+% select: SetParameter(
+%   /f_generate_search_path_node,spiral_altitude,1.0)
+% deselect:
+% PipelineSearch.MediumAltitude :
+% select: SetParameter(
+%   /f_generate_search_path_node,spiral_altitude,2.0)
+% deselect:
+% PipelineSearch.HighAltitude :
+% select: SetParameter(
+%   /f_generate_search_path_node,spiral_altitude,3.0)
+% deselect:
+
+% Task.FollowPipeline:
+% select: SetLifecycleState(
+%   /f_follow_pipeline_node, Active)
+% deselect: SetLifecycleState(
+%   /f_follow_pipeline_node, Inactive)
+
+% PipelineInspection.RecoverMotion:
+% select: SetLifecycleState(
+%   /f_maintain_motion_node, Active)
+% deselect: SetLifecycleState(
+%   /f_maintain_motion_node, Inactive)
+% \end{lstlisting}
+% \end{minipage}
+
+\paragraph{Step 6: Tactics}
+In SUAVE, the sensor footprint depends primarily on the AUV's altitude: increasing the search altitude increases the observable area, but excessive altitude under poor water visibility can prevent reliable pipeline detection. The AUV can therefore improve satisfaction of the \texttt{SearchFootprint} requirement by increasing its search altitude when visibility permits and reducing it when visibility deteriorates.
+
+Seven adaptation tactics are defined for SUAVE that provide adaptations under different conditions as shown in \Cref{tr:list:suave_tactic_rules}. Three of the tactics relate to the search altitude, for selecting \textit{LowAltitude}, \textit{MediumAltitude}, or \textit{HighAltitude} according to the current water visibility. To improve the \texttt{SearchFootprint} QR, these tactics allow the AUV to select \textit{LowAltitude} when the water visibility is below $2.25$~m, \textit{MediumAltitude} when the visibility is between $2.25$~m and $3.25$~m, and \textit{HighAltitude} when the visibility is at least $3.25$~m. This allows the AUV to increase its search footprint when visibility permits while reducing its altitude when visibility deteriorates so that it can still detect the pipeline. These tactics are grouped under \texttt{SpiralSearch}, the ROS~2 action that realizes the \textit{PipelineSearch} feature, and are therefore only considered while the AUV searches for the pipeline.
+
+The remaining four tactics are related to thruster recovery, comprising two tactics for selecting or deselecting \textit{RecoverMotion} per two ROS 2 actions SpiralSearch and FollowPipeline. To improve the \texttt{ThrustersOperational} QR, one tactic selects \textit{RecoverMotion} when the number of operational thrusters falls below the number required by the active motion controller, while the other makes its deselection applicable once the required number of operational thrusters is restored. The \texttt{start\_recover\_motion} tactic is a case of a self-healing tactic, as it is triggered by \texttt{ThrustersOperational} being violated.
+
+\begin{lstlisting}[
+language=Tactic,
+style=tacticStyle,
+label=tr:list:suave_tactic_rules,
+caption={Step 6 - SUAVE Adaptation Tactics for the Validation},
+captionpos=b
+]
+SpiralSearch {
+    tactic low_altitude {
+        guard {
+            context(water_visibility < 2.25)
+        features(!selected(LowAltitude))
+        }
+        action { select_variant(LowAltitude)}};
+
+    tactic medium_altitude {
+        guard {
+            context(water_visibility < 3.25 AND water_visibility >= 2.25)
+        features(!selected(MediumAltitude))
+        }
+        action { select_variant(MediumAltitude) }};
+
+    tactic high_altitude {
+        guard {
+            context(water_visibility >= 3.25)
+        features(!selected(HighAltitude))
+        }
+        action { select_variant(HighAltitude) }};
+
+    tactic end_recover_motion {
+        guard {
+            context(operational_thrusters_delta == 0.0)
+            features(selected(RecoverMotion))
+        }
+        action {unselect_variant(RecoverMotion)}};
+}
+
+ThrustersOperational SpiralSearch {
+tactic start_recover_motion {
+    guard {
+        context(operational_thrusters_delta > 0.0)
+        features(!selected(RecoverMotion))
+    }
+    action { select_variant(RecoverMotion) }};
+};
+
+ThrustersOperational FollowPipeline {
+rule start_recover_motion_2 {
+    guard {
+        context(operational_thrusters_delta > 0.0)
+        features(!selected(RECOVER_MOTION))
+    }
+    action {
+        select_variant(RecoverMotion)
+    }
+};
+}
+
+FollowPipeline {
+    rule end_recover_motion_2 {
+        guard {
+            context(operational_thrusters_delta == 0.0)
+            features(selected(RecoverMotion))
+        }
+        action {
+            unselect_variant(RecoverMotion)
+        }
+    };
+}
+\end{lstlisting}
+
+
+% FollowPipeline {
+%     tactic follow_pipeline {
+%     	guard {
+%     		features(!selected(FollowPipeline))
+%     	}
+%     	action { select_variant(FollowPipeline) }};
+% }
+
+\paragraph{Step 7: Context}
+
+Three context variables are required for evaluating SUAVE's QRs and determining the applicability of the adaptation tactics. The \texttt{water\_visibility} variable represents the current water visibility and is used to guard the search altitude tactics. The \texttt{coverage\_area} variable represents the area observable by the AUV's sensors and is used to evaluate the \texttt{SearchFootprint} QR\@. Finally, \texttt{operational\_thrusters\_delta} represents the number of thrusters required by the active motion controller minus the number of operational thrusters. It is used both to evaluate the \texttt{ThrustersOperational} QR and to guard the thruster recovery tactics.
+
+% \begin{lstlisting}[
+% language=Context,
+% style=eclipseStyle,
+% caption={Definition of the water visibility context variable.},
+% label=tr:list:suave_context,
+% captionpos=b
+% ]
+% ContextVariable water_visibility
+% {
+%   source: origin: publisher:
+%   /water_visibility_observer.diagnostics
+%   type: float32 cache? false
+%   function_name "get_data_from_diagnostic_array"
+%   function_args "QA status,water_visibility,float"
+% }
+% \end{lstlisting}
+
+\paragraph{Experimental Setup}
+\approachname{} was compared with three managing systems available for SUAVE, a behavior tree~(BT), Metacontrol~\cite{bozhinoski2022mros}, and ROSA~\cite{rosa}, and with two baselines provided by the exemplar: a Random manager, which selects a random configuration every 30~s, and a configuration without adaptation, which uses the low-altitude search configuration for the whole mission. Each configuration was run 30 times. In each run, the AUV searches for the pipeline and then follows it until a time limit of 250~s is reached, and the run fails when the AUV does not find the pipeline within this limit. The water visibility conditions, the time of the thruster failure, and the initial position of the AUV were randomized every five runs, yielding six settings with five repetitions each, and every configuration was evaluated under the same six settings.
+
+The evaluation uses the three metrics provided by SUAVE\@. The search time is the time from the start of the mission until the pipeline is detected, and the distance inspected is the length of pipeline the AUV followed before the time limit. The reaction time is the time between a change in conditions that requires adaptation, i.e., the water visibility crossing a search altitude threshold or the thruster failure, and the corresponding adaptation being enacted in the managed system. The scripts and per-run configurations are available in the replication package~\cite{suave_tactical_retreat}.
+
+\paragraph{Results}
+
+\input{tactical_retreat/tables/suave_results.tex}
+
+As shown in \Cref{tr:tab:suave_results}, BT, Metacontrol, ROSA, \approachname, and the system without adaptation found the pipeline in every run, whereas Random did not. BT, Metacontrol, ROSA, and \approachname{} also produced similar mission results in terms of the time required to find the pipeline and the distance inspected. By contrast, the system without adaptation took longer to find the pipeline and inspected a shorter distance, while Random produced the lowest pipeline-detection rate and distance inspected.
+
+The managing systems exhibited different reaction times. BT had the shortest reaction time, followed by \approachname, Metacontrol then ROSA\@. Despite these differences, \approachname achieved mission results similar to BT, Metacontrol, and ROSA showing that it can execute the adaptations required by SUAVE while preserving comparable mission-level performance.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{tactical_retreat/figures/suave_representative_run.pdf}
+    \caption{Satisfaction degrees of the \texttt{ThrusterAvailability} and \texttt{SearchFootprint} QRs during a representative \approachname run in SUAVE. The lower plot shows the measured water visibility and the thresholds of the search altitude tactics, labeled with the corresponding search altitude.}
+    \label{tr:fig:suave_representative_run}
+\end{figure}
+
+\Cref{tr:fig:suave_representative_run} shows one of the 30 \approachname runs. The dashed lines mark the moment at which each adaptation was enacted in the managed system. Adaptations 1 to 5 result from the search altitude tactic. As the water visibility crosses the 3.25~m and 2.25~m thresholds, \approachname selects \texttt{HighAltitude}, \texttt{MediumAltitude}, or \texttt{LowAltitude}, and the satisfaction degree of the \texttt{SearchFootprint} QR changes accordingly. From the point when the pipeline is detected onward, the \texttt{SearchFootprint} QR and the water visibility are not shown, as the QR and the search altitude tactic only apply while the AUV searches for the pipeline. At 109.5~s, two thrusters fail and the satisfaction degree of the \texttt{ThrusterAvailability} QR drops to 0. \approachname selects \textit{RecoverMotion} at 111.7~s (adaptation 6), the required number of operational thrusters is restored at 122.4~s, and \texttt{RecoverMotion} is deselected at 123.0~s (adaptation 7).
+
+% \subsection{Learning}
+% \label{tr:eval2}
+% In our second evaluation, as opposed to the first, the \textit{runtime} evaluation of quality requirements plays an integral role in adaptation. Specifically, we consider the satisfaction of RELAX-ed quality requirements at runtime, including projections of the potential effect of an adaptation choice on their future satisfaction. In other words, the approach actively optimizes the satisfaction of all requirements by considering both the current state $S$ and the potential future state S$_{+1}$ associated with each adaptation choice.
+
+% The robot at the center of evaluation two is the Tiago.
+
+% \subsubsection{Just Features}
+% As covered in Section \ref{tr:sec:reinforcementlearning}, the state representation consists of three parts: the requirements currently in effect, the values of the context variables, and the currently selected features of the feature model. Additionally, through the tactic model the set of actions per state is constrained.
+
+% In the first part of the evaluation, we reproduced the work by Metzger \etal \cite{Metzger2024}. Their approach  use reinforcement learning, specifically Q-learning, to learn an adaptation selection policy. In contrast to our approach, their state representation is based only on the feature model. As a result, the adaptation space, that is, the set of available adaptation actions, includes all valid changes to the feature selection, as no additional constraints are imposed on adaptation actions. As this baseline corresponds to a stripped down version of our approach, we consider it suitable to evaluate the effects of our contributions: (1) the inclusion of the context model and requirement model in the state representation, and (2) the use of a knowledge-based runtime model to facilitate model-based reinforcement learning.
+
+% A  key distinction between the approach of Metzger \etal and ours is that their approach assumes the existence of knowledge about the action rewards per configuration of the feature model \textbf{prior to execution}. In constrast, in our approach, action rewards depend on the robot's behavior as induced by the applied adaptations, and therefore cannot be determined a priori.
+
+% 	{
+% 		\begin{figure}
+% 			\sffamily
+% 			\input{tactical_retreat/figures/partialnav2fm/nav2}
+% 			\centering
+% 			\caption{Caption}
+% 			\label{tr:fig:nav2FM}
+% 		\end{figure}
+% 	}
+
+% Figure \ref{tr:fig:nav2FM} depicts the feature model of Nav2 used through our second evaluation. There are 512 unique configurations of this feature model. Following Metzger \etal's approach, this means in every state there are 511 potential actions, as they consider each state to be reachable from another (through arbitrary deselection and selection of features).
+
+% \subsubsection{Features and Tactics}
+% Compared to the previous evaluation, in this evaluation we introduce the use of the tactic model alongside the feature model. Effectively, this constrains the number of actions per system state. As the tactics also introduce guards, this means that while the state representation of our previous evaluation was simply $<F>$, it now becomes $<F,C>$ with $C_t$ being defined as the valuation at a time $t$ of each context variable defined in the context model. Practically, we move from $A(<F>)$ as the set of actions to $A(<F,C>)$. The key difference is that the output of $A(<F>)$ is filtered, instead of any viable selectable feature given the cross-tree constrains and current selections, only those selections which are encoded as a tactic are considered. Furthermore, the selections suggested by a tactic are only enacted if the guard of the tactic is satisfied by $C_t$.
+
+% \subsubsection{Feature, Tactics, and Requirements}
+% In our final evaluation, we actively consider the current requirements in effect and their potential fulfillment as a a part of the state. Prior, the requirements' fulfillment was used to determine the reward signal for the RL agent as it learned. Wi
+
+
+% %
+
+
+% Open questions
+% \begin{itemize}
+%     \item Which robot to use?
+%     \begin{itemize}
+%         \item Mirte: we have access to everything. All code is run/managed by us
+%         \item Tiago: the robot's software run in the robot and only exposes interfaces
+%     \end{itemize}
+% \end{itemize}
+
+% \subsection{Industrial use case}
+
+% \red{How do we cite the SAM-XL use case? Do they have a paper? Or should we describe the whole use case here? I think we can cite CoreSense deliverables - Elvin}
+% In this use case, an autonomous ground robot~(AGV) navigates inside an industrial warehouse between distinct workbenches to inspect aeronautical components. The AGV is composed of a Ridgeback\footnote{The Ridgeback is a omnidirectional platform fabricated by ClearPath: \url{https://clearpathrobotics.com/ridgeback-indoor-robot-platform/}} base and a UR10e arm mounted on top of the base. The arm is equipped with sensors to enable the aeronautical component's inspection. \red{Which sensors?}.
+
+% While performing its mission, the robot is exposed to dynamic contexts with distinct uncertainties, for example, it navigates around humans, it navigates between areas with different density of obstacles, it shall inspect distinct types of components with varying positions and with different inspection requirements. Thus, the robot must be able to adapt according to the runtime context.
+
+
+\subsection{Real World Evaluation}
+For our real world evaluation we applied the \approachname process at the SAM XL field lab's quality inspection testbed as part of the CORESENSE project~\cite{D6.1}. The quality inspection testbed focuses on the inspection of parts in the aerospace sector for structural integrity. The inspection is performed by an autonomous robot. The robot is composed of a Clearpath Ridgeback mobile base, with a UR10e arm mounted on it. Attached to the arm are a non-destructive testing sensor (for inspecting parts) and a RealSense D435i depth camera.
+% Throughout the process of the evaluation the authors worked with two main \textit{stakeholders} with the roles of Robotics Software Engineer and Robotics Software Engineering Leader.
+While there are several scenarios affected by uncertainty, in this work we focus on the robot navigating between work-cells. Between inspection tasks and charging sessions the robot needs to navigate across a shop floor of a field lab. While it is navigating there may be humans or other machines crossing the shop floor at the same time.
+In the remainder of this section we will report on the result of each step of the process in terms of the models produced, and present the results of a comparative study.
+
+% \subsubsection{Tactical Retreat Process}
+To evaluate our answer to RQ3 ``How can our approach be integrated into an existing autonomous robotic software engineering process?", we apply the Tactical Retreat Process to the quality inspection testbed.
+For the first step of the process, identifying runtime uncertainties, the stakeholders were invited to report as domain experts on the uncertainties affecting the testbed. To do so, we made use of the form for describing uncertainties introduced by Ramirez~\etal~\cite{ramirez2012taxonomy}.
+
+\paragraph{Step 1: Uncertainties}
+To elicit the uncertainties we organized a meeting with the stakeholders in which our overall approach was explained, and the template from the work by Ramirez~\etal was provided. A total of 9 uncertainties were described by the stakeholders. Of these 9,
+our evaluation considers the following two:
+
+
+\begin{mdframed}
+\textbf{Name}: Dynamic Environment
+
+\noindent \textbf{Context}: While navigating the assembly floor, unexpected obstacles such as humans or forklifts may appear. The robot can detect these changes, but if the environment changes significantly, the system cannot handle it effectively.
+
+\noindent\textbf{Impact}: Collisions, unless manual intervention occurs and severe localization errors leading to a kidnapped robot scenario that requires a manual update of the robot's localization estimate.
+
+\noindent\textbf{Current Mitigation Strategy}: Controlled environment and remapping after major changes.
+
+\noindent\textbf{Sample Illustration}: During a test run, a forklift moved a large part into the robot’s path, causing AMCL to lose track and requiring manual relocation.
+  \captionof{uncertainty}{Dynamic Environment}
+  \label{tr:un:dynenv}
+\end{mdframed}
+
+\begin{mdframed}
+\textbf{Name}: Hardware Component Failure
+
+\noindent\textbf{Context}: Due to unknown reasons, from time to time during operation and between deployments the rear LiDAR scanner of the robot stops producing data.
+
+\noindent\textbf{Impact}: When navigating, backward motions become risky as the robot is unaware of any obstacles which do not feature on its map and will collide with them should they be in its planned motion path.
+
+\noindent\textbf{Current Mitigation Strategy}: Stop robot when a user notices the lack of a rear scan information and restart without it.
+
+\noindent\textbf{Sample Illustration}: After repeated deployments eventually the rear scan stops working. The developer does not realize at first and has to intervene when dangerous motions are planned by the robot. The robot's configuration is changed to not make backward motions until the LiDAR starts working again.
+  \captionof{uncertainty}{Hardware Component Failure}
+  \label{tr:un:hwfail}
+\end{mdframed}
+The remaining 7 uncertainties can be found in~\Cref{tr:apx:uncertainties}. We chose these two uncertainties as we limit the scope of the paper to those uncertainties affecting the navigation tasks of the robot. We consider tackling uncertainties for its manipulation tasks as future work.
+
+\paragraph{Step 2: Requirements}
+In a follow-up meeting with the stakeholders, we defined the following quality requirements for the system based on the described uncertainties and in consideration of their KPIs for the system. The KPIs for the system were defined along three dimensions: safety, success, and throughput. For safety, the leading indicator is minimizing (soft) collisions. For success, whether or not navigation milestones are reached and the robot can complete its inspection task. For throughput, how long the robot takes overall to complete its tasks, and how much human intervention is required to correct behavior. Among the uncertainties we consider, only safety violations would affect success, therefore success and safety are considered jointly as safety from this point on. 
+
+
+\begin{lstlisting}[language=Requirements, style=requirementsStyle, caption={Step 2 - Requirements for the Quality Inspection Testbed}, label={tr:lst:ndtreq}, captionpos=b]
+[DetectHumans] CameraMotionAlignment, Safety: "Degree of alignment of camera and robot motion",
+SHALL (AS MANY AS POSSIBLE(angle_motion_and_camera,  FuzzyLeftShoulder(foot=0.52,shoulder=0.0)))
+
+SocialDistancing, Safety: "Try to keep distance from people", SHALL (OR(NOT(moving),
+AS MANY AS POSSIBLE (distance_nearest_person, FuzzyRightShoulder(foot=0.3,shoulder=2.0))))
+
+MaximizeThroughput, Performance efficiency: "Maintain a velocity as close as possible to 0.52 m/s",
+SHALL(AS CLOSE AS POSSIBLE TO (0.52, current_velocity, FuzzyTriangular(-0.52, 0.0, 0.52)))
+
+SafeRearMovement, Safety: "The robot must only drive backwards with a working rear LiDAR",
+SHALL(NOT(AND(moving_backward, lastRearScan > 3)))
+\end{lstlisting}
+
+In order to contend with the \Cref{tr:un:dynenv}, the robot will make use of its camera to detect humans. We reuse a depth camera fixed to the end effector of the arm for the inspection tasks of the robot. In order to effectively detect humans which may affect navigation, it is desirable to have the camera face the motion of the robot. Not doing so affects the quality of any human detection algorithms and any navigation algorithms which may act on the information provided by them. This led to the quality requirement \texttt{CameraMotionAlignment} described in \Cref{tr:lst:ndtreq}. As it is expressed in RELAX, it holds the value of $0.0$ when the angle between the motion of the robot and the camera is greater than $0.52$ radians, and otherwise scales it between $0.52$ to $0.0$ to express how closely the two are aligned. The latter allows the direct comparison between system configurations which meet ($< 0.52$) the requirement. For the same uncertainty we define another requirement \texttt{SocialDistancing}, such that when people are detected through the aforementioned detection algorithms the robot should not navigate too closely to them. To reflect the stakeholder's throughput KPI, a third requirement \texttt{MaximizeThroughput} was added to compete with the two defined so far. The satisfaction degree of this requirement is based on how close to the theoretical maximum velocity the robot reaches. Adding such a requirement ensures that the self-adaptive system will not optimize for the sake of other quality attributes, in this case safety, at the cost of another, in this case performance efficiency.
+
+Lastly, to contend with \Cref{tr:un:hwfail}, the
+\texttt{SafeRearMovement} requirement is defined. The requirement considers whether the robot is moving backwards (a negative x velocity), and how long it has been (in seconds) since receiving data from the rear LiDAR. The requirement is therefore satisfied if there is rear motion with the LiDAR working or non-rear movement with any condition of the rear LiDAR.
+
+
+\paragraph{Step 3: Architecture}
+In applying Step 3, we initially used the aforementioned ROS Model Parser on the running system to automatically generate the ROS model entries for each of the running components. The rest of Step 3 then proved to be an iterative process, as components were required in other models \eg to define adaptations of their parameters or context variables from their interfaces, they were added to the RosSystem model of the system. The final RosSystem model's DSL entry can be found in \Cref{tr:lst:ndtsys}. We now shortly describe each node. The \texttt{riskam\_node} represents the CoreSense risk awareness module \cite{riskawareness}, which uses the RealSense camera's image feed to ascertain the current risk to the robot at a high frequency. The \texttt{controller\_server} is the controller or local planner of Nav2, which commands velocities to the robot to follow a given path plan. The \texttt{planner\_server} plans the paths followed by the \texttt{controller\_server}, based on the current pose of the robot and a given goal pose. \texttt{AMCL} is Nav2's default localization component, the Adaptive Monte-Carlo Localizer, primarily providing the robot's current pose based on data from its hardware sensors \eg LiDARs. As an example we provide a shortened version of the DSL entry for the AMCL component in \Cref{tr:lst:ndtamcl}. \texttt{global\_costmap/global\_costmap} is the component providing the costmap used by the \texttt{planner\_server}, paths are planned which minimize interaction with costs found on the global costmap. The \texttt{people\_estimation} component works together with the risk awareness module, to take the risk information and separately publish about the presence of people, their position in the map and current velocity. This information is used by a social costmap layer in the global costmap to register costs around each person and their projected motion.
+
+\begin{lstlisting}[language=ArchitectureRosSystem, style=eclipseStyle, caption={Step 3 - Quality Inspection RosSystem}, label={tr:lst:ndtsys}, captionpos=b]
+quality_inspection:
+  nodes:
+    "/riskam_node":
+      from: "riskam.riskam_node"
+    "controller_server":
+      from: "nav2_controller.controller_server"
+    "planner_server":
+      from: "nav2_planner.planner_server"
+    "amcl":
+      from: "nav2_amcl.amcl"
+    "global_costmap/global_costmap":
+      from: "nav2_planner./global_costmap/global_costmap"
+    "people_estimation":
+      from: "coresense_people_estimation.people_estimation"
+\end{lstlisting}
+
+\begin{lstlisting}[language=Architecture, style=eclipseStyle, caption={Step 3 - AMCL Component ROS Model Description (Shortened)}, label={tr:lst:ndtamcl}, captionpos=b]
+nav2_amcl:
+  artifacts:
+    amcl:
+      node: amcl
+      publishers:
+        'amcl_pose':
+          type: 'geometry_msgs/msg/PoseWithCovarianceStamped'
+        'particle_cloud':
+          type: 'nav2_msgs/msg/ParticleCloud'
+      subscribers:
+        'front/scan':
+          type: 'sensor_msgs/msg/LaserScan'
+        'initialpose':
+          type: 'geometry_msgs/msg/PoseWithCovarianceStamped'
+        'map':
+          type: 'nav_msgs/msg/OccupancyGrid'
+      serviceservers:
+        'reinitialize_global_localization':
+          type: 'std_srvs/srv/Empty'
+        'request_nomotion_update':
+          type: 'std_srvs/srv/Empty'
+        'set_initial_pose':
+          type: 'nav2_msgs/srv/SetInitialPose'
+      parameters:
+        'robot_model_type':
+          type: String
+          value: "nav2_amcl::OmniMotionModel"
+\end{lstlisting}
+
+\paragraph{Step 4-6 Variability, Resolution, Tactics}
+The \texttt{CameraMotionAlignment} QR may be violated due to uncertainty in the motion of the robot and the position of the end effector. This uncertainty is a result of a design choice while addressing \Cref{tr:un:dynenv} elicited in Step 1. As  it was chosen to address it via the use of a depth camera on the end effector, it now became relevant that the exact position of the depth camera is not known at design time. As the robot is capable of omnidirectional movement, it is unlikely that a fixed position of the end effector aligns with its motion at all times. A potential solution would have been to have the arm continually re-orient to align with the direction of the base's motion. This would also satisfy the \texttt{CameraMotionAlignment} requirement, and would be implemented as its own tactic with a variation point. This could have been a selectable feature `MaintainArmMotionAlignment' which would activate an algorithm to continually command the arm to face the robot's motion. However, a simpler solution was devised which is to adapt the local controller of the robot to only move as though it is a differential drive robot, and a rotation shim controller\footnote{\raggedright\url{https://github.com/ros-navigation/navigation2/tree/9b873008d1ff1facf7521814a47700d078715ca3/nav2\_rotation\_shim\_controller}} to correct the rotation of the robot to face the heading of its goal at all times. We introduce the new controller to the software system and it is described in \Cref{tr:fig:ndtvar} as \texttt{DiffMPPI} referring to the MPPI Controller \cite{mppi} having been configured for differential drive. \texttt{DiffMPPI} has the cross-tree constraint of equivalency (as explained under Variability in \Cref{tr:subsec:metamodels}) with the \texttt{RotationShim} feature, as for this system they are only ever used together as described above. Its sibling \texttt{OmniMPPI} represents the default (thereby \textcolor{eclipseKeyword}{\texttt{selected}}) omnidirectional controller.
+The \texttt{SocialDistancing} QR is affected by the presence of humans in the dynamic environment. The \texttt{SocialLayer} and \texttt{DetectHumans} variants are used in tandem to determine the location and velocity of humans, and project costs in the global costmap around them (in the direction of their velocity) through a social costmap layer.
+To affect the \texttt{MaximizeThroughput} requirement, two variants of the robot's \texttt{MaximumVelocity} are provided in \texttt{DefaultVelocity} and \texttt{HigherVelocity}..
+Lastly, to address the uncertainty of hardware component failure in the LiDAR sensors, which affects the \texttt{SafeRearMovement} QR, a variant through which the robot attempts recovering the failed sensor \texttt{RecoverLidar} is defined. 
+
+\FloatBarrier
+\begin{figure}
+    \centering
+    % Scale to the text block so the legend/diagram can't overflow the margins.
+    \resizebox{\linewidth}{!}{\input{tactical_retreat/figures/ndt_fm}}
+    \caption{Step 4 - Variability of the Quality Inspection Testbed}
+    \label{tr:fig:ndtvar}
+\end{figure}
+In \Cref{tr:lst:ndtres} we connect the variability from \Cref{tr:fig:ndtvar} to the software architecture of the system. We indicate which parameters of the system have to be changed to realize the changes implied by selecting and deselecting each feature.
+\FloatBarrier
+\begin{lstlisting}[language=Resolution, style=eclipseStyle, caption={Step 5 - Resolutions for the Quality Inspection Testbed, remaining resolutions omitted for brevity}, label={tr:lst:ndtres}, captionpos=b]
+PrimaryController.DiffMPPI:
+ select: SetParameter(controller_server,
+                      selected_controller,
+                      "FollowPath_DifferentialShim")
+         SetParameter(amcl, robot_model_type,
+                      "nav2_amcl::DifferentialMotionModel")
+ deselect:
+
+PrimaryController.OmniMPPI:
+ select: SetParameter(controller_server,
+                      selected_controller,
+                      "FollowPath")
+         SetParameter(amcl, robot_model_type,
+                      "nav2_amcl::OmniMotionModel")
+ deselect:
+
+GlobalCostmap.SocialLayer:
+ select:   SetParameter(global_costmap/global_costmap,
+                        social_layer.enabled, true)
+ deselect: SetParameter(global_costmap/global_costmap,
+                        social_layer.enabled, false)
+
+\end{lstlisting}
+
+In \Cref{tr:lst:ndttac} we define seven tactics for the situation at hand. The \texttt{detect\_humans} and \texttt{social\_layer} tactics are globally applicable (no matter the current robot task). The former dictates that when the robot leaves the workcell, it should activate its camera to functionally allow it to detect humans, the latter  activates the social costmap layer if a human has been detected in the previous five seconds. While the robot is performing the \texttt{NavigateThroughPoses} action, if the robot re-enters the workcell it should use omnidirectional drive (\texttt{omni\_mppi} tactic) and modify its maximum velocity based on the perceived risk (\texttt{high\_velocity} and \texttt{default\_velocity}). Should the \texttt{CameraMotionAlignment} requirement be violated during that action, the \texttt{diff\_mppi} tactic dictates it will adapt by selecting the \texttt{DiffMPPI}, which will trigger the parameter changes described in \Cref{tr:lst:ndtres}. Should the \texttt{SafeRearMovement} requirement be violated, a recovery of the LiDAR sensor will be attempted (\texttt{recover\_lidar} tactic).
+
+\FloatBarrier
+\begin{lstlisting}[language=Tactic, style=tacticStyle, caption={Step 6 - Tactics}, label={tr:lst:ndttac}, captionpos=b]
+tactic detect_humans {
+	guard {
+		context(current_room != "workcell")
+        features(!selected(DetectHumans))
+	}
+	action { select_variant(DetectHumans) }
+};
+
+tactic social_layer {
+		guard {
+			context(lastPerson < 5.0) features(!selected(SocialLayer))
+		}
+		action { select_variant(SocialLayer) }
+};
+
+
+NavigateThroughPoses {
+	tactic omni_mppi {
+		guard {
+			context(current_room == "workcell")
+			features(!selected(OmniMPPI))
+		}
+		action {
+			select_variant(OmniMPPI) AND
+            unselect_variant(DetectHumans)
+		}
+	};
+	tactic high_velocity {
+		guard {
+			context(risk_score < 0.3 AND current_room != "workcell")
+			features(!selected(HigherVelocity))
+		}
+		action { select_variant(HigherVelocity) }
+	};
+	tactic default_velocity {
+		guard {
+			context(current_room != "workcell" AND risk_score > 0.4)
+			features(!selected(DefaultVelocity))
+		}
+		action { select_variant(DefaultVelocity) }
+	};
+}
+
+CameraMotionAlignment NavigateThroughPoses {
+	tactic diff_mppi {
+	guard {
+	 	features(!selected(DiffMPPI))
+	 	}
+		action { select_variant(DiffMPPI) }
+	};
+}
+
+SafeRearMovement NavigateThroughPoses {
+	tactic recover_lidar {
+	guard {
+		features(!selected(RecoverLidar))
+		}
+	action { select_variant(RecoverLidar) }
+	};
+}
+\end{lstlisting}
+\FloatBarrier
+\paragraph{Step 7: Context}
+To back the tactics specified in \Cref{tr:lst:ndttac} and requirements in \Cref{tr:lst:ndtreq} we need to define several context variables as have been referenced by name in the tactics and requirements \eg \texttt{current\_room}, \texttt{risk\_score}. The full details of their DSL specification and that of all the other models can be found in the accompanying replication package~\cite{tr_replication_package}.
+
+In the comparative evaluation, we evaluate our answers to RQ1 and RQ2.
+
+\paragraph{Experimental Setup}
+All parts of the evaluation are performed with the self-adaptive system running on the onboard PC of the quality inspection testbed's robot featuring an ASUS NUC 12 PRO Intel i7 1260P processor, with 64 GB of DDR4 RAM and a 1 TB SSD. The risk awareness module runs on a separate NVIDIA Jetson Orin NX with 16GB of LPDDR5 RAM, a 2.0GHz 8-core ARM Cortex-A78AE processor, and an NVIDIA Ampere with 1024 NVIDIA CUDA cores and 32 Tensor cores GPU. The two computers share a wired network along with onboard PC of the Clearpath Ridgeback omnidirectional base, with the NUC being the central coordinator between the two others.
+
+\paragraph{Results - RQ1}
+For RQ1, ``How can the self-adaptive logic for a robotic system be reified into a discrete set of interconnected runtime models to be instantiated for self-adaptation?'' we focus on the scenario in which the quality inspection testbed's robot travels between workcells to do its inspection. The robot starts in one workcell, leaves the workcell and enters the hallway, enters another workcell to perform inspection, and once again enters the hallway. The actual inspection task is skipped for the evaluation as no adaptations have been defined for it. On departure from the workcell to the hallway there are no people around. However, on its journey to the next workcell, one person will directly enter its path. After it is finished in the workcell, it once again encounters a person before reaching its final position.
+For this scenario, the requirements \texttt{CameraMotionAlignment}, \texttt{SocialDistancing}, and \texttt{MaximizeThroughput} are present, as specified in \Cref{tr:lst:ndtreq}. We use the same models as specified in the previous Listings, with only the \texttt{recover\_lidar} tactic from \Cref{tr:lst:ndttac} being absent. We compare the operation of our approach to that of a baseline without any adaptation. The knowledge base of our approach is still present for the latter to determine the satisfaction of the requirements. For the baseline, we have the \texttt{DetectHumans} feature selected by default, so that the satisfaction of \texttt{CameraMotionAlignment} is tracked throughout the duration of the run.
+
+\begin{table}
+\begin{tabular}{l|cccccc}
+\toprule
+System        & $\bar{t}$ & $t_{\text{max}}$ & $\bar{c}$ & $\bar{s}$ & $U_d$ & $\bar{p}$  \\
+\midrule
+\approachname & 0.391     & 0.769            & 0.870     & 0.993     & 0.939 & 2.4         \\
+No Adaptation Baseline      & 0.476     & 0.752            & 0.048     & 0.992     & 0.144 & 1.55        \\
+\bottomrule
+\end{tabular}
+\caption{Aggregate of 10 runs. $t$, $c$, and $s$ represent the satisfaction of \texttt{MaximizeThroughput}, \texttt{CameraMotionAlignment} and \texttt{SocialDistancing} respectively. $p$ is the number of people detected. $U_d$ is a utility function over \texttt{SocialDistancing} which nullifies it when \texttt{CameraMotionAlignment} is violated.}
+\label{tr:tab:evaltwoone}
+\end{table}
+
+As can be seen in \Cref{tr:tab:evaltwoone}, on average the baseline outperforms \approachname on \texttt{MaximizeThroughput}, while \approachname clearly performs better on \texttt{CameraMotionAlignment} with seemingly almost equivalent satisfaction of \texttt{SocialDistancing}. For \texttt{MaximizeThroughput}, despite the baseline's higher mean it \textit{is} the case that the maximum satisfaction is higher for our approach than the baseline, showing the effect of adapting to use a higher maximum velocity while the baseline is configured to the default maximum velocity throughout. The configurations resulting from the adaptations by our approach, as well as the very act of adapting, result in the robot stopping and starting more often; this hinders the ability of the robot to consistently move quickly as it needs to spend time accelerating once again. The higher satisfaction of \texttt{CameraMotionAlignment} is the definitive effect of the \texttt{diff\_mppi} tactic. It is not at 1.0 due to the time it takes for the system to recognize and address the requirement's violation. The baseline's controller moves omnidirectionally irrespective of the camera's position, meaning it may sometimes satisfy the requirement, but this is unlikely given the goal positions of the robot are not aligned with its start position. Additionally, since the robot cannot reach the goal pose from the start pose in a straight line (it must first leave the workcell through a doorway) it plans diagonal paths along the way, leading to lateral movement by the controller. The baseline's results for the satisfaction of \texttt{SocialDistancing} are misleading. In the scenario the person always steps into the trajectory of the robot, meaning that with the camera in a fixed position, the person is not always detected: as can be seen from the $\bar{p}$ column, on average the baseline misses one person per run. Further, not all detections are equal either: when the baseline has its camera and motion out of alignment, indicated by the violation of the \texttt{CameraMotionAlignment} QR (which has 0.048 satisfaction), the camera is detecting people who are not in the robot's path. By combining the two QRs through $U_d$ the utility of its performance for \texttt{SocialDistancing} is derived, showing it is clearly worse than \approachname.
+
+
+% This makes it so that the people detected are not getting closer to the robot (unless they were to run towards it, which was not the case), biasing the result of \texttt{SocialDistancing} further. Neither are they very useful detections, wasting the robot's resources and giving a misleadingly high score for the requirement. This points to the requirement definition needing some refinement to account for these cases \eg a check that the person detected is relevant to the current path followed.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{tactical_retreat/figures/5.pdf}
+    \caption{Satisfaction degrees of the \texttt{SocialDistancing}, \texttt{CameraMotionAlignment} and \texttt{MaximizeThroughput} QRs during a representative \approachname run on the quality inspection testbed}
+    \label{tr:fig:representative_run_tr}
+\end{figure}
+
+In \Cref{tr:fig:representative_run_tr} we have plotted one of the ten runs. Plots of the remaining runs can be found in the replication package \cite{tr_replication_package}. The dashed lines represent the moment at which adaptation is reflected in the knowledge base by updating the configuration and then also reported by it. This is about 3 to 5 seconds after the actual parameter changes are enacted. As can be seen, as soon as the robot transitions from the workcell to the hallway, the \texttt{detect\_humans} and \texttt{high\_velocity} tactics are triggered, leading to the selection of \texttt{DetectHumans} and \texttt{HigherVelocity} features respectively. Around the 30 second mark, given that \texttt{DetectHumans} is now selected, the \texttt{CameraMotionAlignment} requirement is evaluated and found to have a satisfaction of 0.0. This triggers the \texttt{diff\_mppi} tactic, which selects the DiffMPPI feature, switching to a differential drive controller, as well as adding a RotationShim controller to ensure the robot always travels forward facing its goal. The gaps in the satisfaction of \texttt{CameraMotionAlignment} are a result of it not being calculable without the robot being in motion, as can be seen the gaps while in the hallway always correspond to 0.0 values for \texttt{MaximizeThroughput} to evidence this. The third adaptation is that of tactic \texttt{social\_layer} being triggered this is in response to a person being detected by the robot's camera. The fourth adaptation is the result of triggering of the \texttt{omni\_mppi} tactic as the robot re-enters a workcell. The fifth and sixth adaptations are a repeat of the same tactics as the previous time entering the hallway, except that is \texttt{HigherVelocity} already selected.
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=1.0\linewidth]{tactical_retreat/figures/representative_run_eval21_baseline.pdf}
+%     \caption{Representative Run Baseline}
+%     \label{tr:fig:representative_run_bl}
+% \end{figure}
+
+% For the baseline run in \Cref{tr:fig:representative_run_bl} as can be seen `CameraMotionAlignment' is almost always 0.0, besides incidentally being satisfied partially around the 12 second mark. As was discussed with the table earlier, \texttt{SocialDistancing} is falsel
+
+\paragraph{Results - RQ2}
+For RQ2, ``How can the use of runtime models be leveraged to improve
+adaptation policies at runtime?" we focus on scenario in which the quality inspection testbed's robot travels within the workcell. The robot is given a goal pose directly behind it, however, right before it receives the goal, the rear LiDAR scanner is made to malfunction. We simulate the presence of an unanticipated uncertainty by having the tactic meant to solve the LiDAR malfunction do nothing. Therefore, the malfunction has an unexpected effect, effectively being a new uncertainty for the system, although one which can be monitored and analyzed (through the SafeRearMovement QR). For this scenario, the complete models as described in this section are used; however, only the \texttt{SafeRearMovement} requirement is relevant. We compare the performance, in terms of satisfying the \texttt{SafeRearMovement} requirement, of a baseline of no adaptation, the self-adaptive system as in the previous evaluation, and then that self-adaptive system with an implementation of case-based reasoning as described in \Cref{tr:subsec:cbr} across 5 runs each. The result can be found in \Cref{tr:tab:evaltwotwo}. As can be seen in the table, the use of case-based reasoning is able to satisfy the requirement significantly more than either of the two baselines. With a significance level of 0.05 and Holm correction (over the two comparisons) we find that a one-sided Mann–Whitney U test showed that $U_s$ for \approachname + CBR was significantly greater than baseline (p = .008) and \approachname (p = .008) with every individual run exceeding that of the other two. The script to run the statistical tests performed can be found alongside the plotting scripts in the replication package \cite{tr_replication_package}.
+
+\begin{table}
+\begin{tabular}{l|cc}
+\toprule
+System              & \texttt{SafeRearMovement}  & $U_s$ \\
+\midrule
+\approachname       & 0.750             & 0.048 \\
+\approachname + CBR & 0.949             & 0.439 \\
+No Adaptation Baseline            & 0.603             & 0.034 \\
+\bottomrule
+\end{tabular}
+\caption{Aggregate of 5 runs. $U_s$ is a utility function over \texttt{SafeRearMovement}, which nullifies satisfaction while the robot is not moving.}
+\label{tr:tab:evaltwotwo}
+\end{table}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{tactical_retreat/figures/repreval2baseline.pdf}\par\medskip
+    \includegraphics[width=0.8\linewidth]{tactical_retreat/figures/repreval2sas.pdf}\par\medskip
+    \includegraphics[width=0.8\linewidth]{tactical_retreat/figures/repreval2cbr.pdf}
+    \caption{Satisfaction degree of the \texttt{SafeRearMovement} QR during a representative runs of a no adaptation baseline and self-adaptation with and without case-based reasoning}
+    \label{tr:fig:rep_run_eval22}
+\end{figure}
+
+In \Cref{tr:fig:rep_run_eval22} we plot a representative run from each of the systems in the evaluation. As can be seen, the baseline does not adapt at all and navigates towards the goal pose completely backwards, violating the \texttt{SafeRearMovement} requirement the whole time while moving, except when rotating into the correct position for its goal at the end. \approachname on the other hand is aware of the requirement being violated and triggers the \texttt{recover\_lidar} tactic. However, this tactic is not effective in satisfying the requirement. Each time the requirement is perceived to be violated (there is a configurable grace period), the system stops the robot and assesses possible solutions. As there is no known tactic to solve it, the robot slowly makes its way backwards towards the goal, stopping and starting every so often to try and adapt without result. An alternative solution would have seen the system cease all operation after violating the same requirement a certain number of times in a row, \ie declining gracefully. For the CBR plot, the \texttt{recover\_lidar} tactic is also initially tried. When this is not effective, and the requirement is found to be violated again, the system invokes case-based reasoning. It determines that the most similar tactic to try first is \texttt{diff\_mppi}, this is due to it being associated with the \texttt{CameraMotionAlignment} requirement. That requirement is similar to \texttt{SafeRearMovement} as they share the same quality attribute Safety.
+% , and the context variables they reference use interfaces belonging to the same component.
+
+After \approachname\ + CBR performs its second adaptation, it sends a signal to the knowledge base describing the experience: DiffMPPI was able to solve \texttt{SafeRearMovement}. The knowledge base then adds this to the tactic model, and the original DSL entry for the tactic model is modified to add the runtime-generated tactic shown in \Cref{tr:lst:learnedtactic}. The expectation is that user provides a name and guard for the tactic, should the latter be needed.
+
+
+\begin{lstlisting}[language=Tactic, style=eclipseStyle, caption={A Newly Generated Tactic with a placeholder name }, label={tr:lst:learnedtactic}, captionpos=b]
+SafeRearMovement NavigateThroughPoses {
+	tactic TACTIC_NAME {
+	action { select_variant(DiffMPPI) }
+	};
+}
+\end{lstlisting}
