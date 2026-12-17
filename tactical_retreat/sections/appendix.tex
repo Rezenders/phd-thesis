@@ -1,0 +1,87 @@
+% !TEX root = ../../dissertation.tex
+
+\section{Elicited Uncertainties}
+ \label{tr:apx:uncertainties}
+\begin{mdframed}
+\textbf{Name}: Imprecise Base Orientation 
+
+\noindent \textbf{Context}: When approaching the inspection workspace, the mobile base often has an orientation error of up to ±10°. This occurs more than 50\% of the time. 
+
+\noindent \textbf{Impact}: The manipulator’s offline trajectory is rotated by the same error, causing large portions of the planned path to be in free space and missing the test piece entirely. 
+
+\noindent\textbf{Current Mitigation Strategy}: Manual base correction after reaching the first inspection waypoint; tuning the local planner for better accuracy. 
+
+\noindent\textbf{Sample Illustration}: During inspection, the base reached the target position but was rotated by 8°, causing the NDT probe to miss the component completely. Manual correction was required before continuing. 
+\end{mdframed}
+ 
+\begin{mdframed}
+\textbf{Name}: Base Localization Uncertainty 
+
+\noindent \textbf{Context}: The mobile base relies entirely on AMCL over an imperfect map. There is no quantitative estimate of positional/orientation error. Errors can accumulate during navigation but tend to reduce when the robot moves along known structures. Large localization errors are only visually noticed and not programmatically detected; the system assumes the AMCL pose is correct relative to the odom frame. 
+
+\noindent \textbf{Impact}: The base does not reach the expected pose reliably, leading to misaligned manipulation setups and reduced inspection success without the system recognizing the underlying localization deviation. 
+
+\noindent\textbf{Current Mitigation Strategy}: Controller tuning to reduce other sources of pose error (making localization error less significant in the overall stack); remapping after major environmental changes. 
+
+\noindent\textbf{Sample Illustration}: During a shop-floor run, the base drifted far from the planned waypoint due to cumulative AMCL error. Operators only recognized the deviation visually; the stack continued under the assumption of correct localization, causing the arm to miss the test piece in the subsequent inspection phase. 
+\end{mdframed}
+ 
+\begin{mdframed}
+\textbf{Name}: Limited Perception from 2D LiDAR FOV 
+
+\noindent \textbf{Context}: The base uses two 2D LiDARs (front and back) providing 360° planar coverage at a single height. Obstacles outside the LiDAR plane (overhanging structures, elevated protrusions, or low-lying objects below the scan plane) are not perceived. The navigation stack continues unless an obstacle physically triggers the e-stop; operations occur in semi-controlled areas without software-enforced rules, as this is a development system. 
+
+\noindent \textbf{Impact}: The system is not robust to real-world multi-height obstacles, leading to near-misses or collisions with objects undetected by the planar scan. This can cause unsafe interactions and unplanned stops, and downstream effects like localization disruptions or damaged tooling. 
+
+\noindent\textbf{Current Mitigation Strategy}: Scene construction to avoid hazardous scenarios; avoid use among pedestrians; remapping after major changes. 
+
+\noindent\textbf{Sample Illustration}: While passing a workbench with an overhanging fixture above the LiDAR plane, the robot maintained nominal motion and clipped the fixture, triggering an e-stop and halting the mission. 
+\end{mdframed}
+ 
+\begin{mdframed}
+\textbf{Name}: Base Stiffness Assumption 
+
+\noindent \textbf{Context}: The manipulator is mounted on a metal table attached to the mobile base. It is assumed that the base remains perfectly rigid during manipulator motion. However, manual application of force (less than 25\% of body weight) causes noticeable tilt, and the effect of manipulator inertia during motion has not been studied. 
+
+\noindent \textbf{Impact}: Potential loss of contact during inspection tasks, especially those requiring force application with the NDT probe. This could lead to incomplete or inaccurate inspection results. 
+
+\noindent\textbf{Current Mitigation Strategy}: None currently formalized; no software or mechanical compensation implemented. 
+
+\noindent\textbf{Sample Illustration}: During development, manual force applied to the mounted table caused visible tilt, suggesting that similar deflection could occur during contact inspection, though this has not been quantified. 
+\end{mdframed}
+ 
+\begin{mdframed}
+\textbf{Name}: Test Piece Pose Uncertainty 
+
+\noindent \textbf{Context}: The test piece is usually not clamped and may be moved for different applications, then placed back approximately in the same pose. The cell description is manually measured with a tape, introducing potential errors of a few centimeters. Additionally, the floor is slanted by an estimated 3–4°, which means the table and test piece are also inclined. 
+
+\noindent \textbf{Impact}: Reduced inspection coverage, typically missing one or two raster paths during contact inspection. 
+
+\noindent\textbf{Current Mitigation Strategy}: Pre-computed redundant toolpaths to compensate for estimated losses. 
+
+\noindent\textbf{Sample Illustration}: After repositioning the test piece for another task, the inspection run missed two raster lines because the piece was slightly shifted and tilted relative to the offline description. 
+\end{mdframed}
+ 
+\begin{mdframed}
+\textbf{Name}: Toolpath vs Execution Mismatch 
+
+\noindent \textbf{Context}: After trajectory generation, approximations and adjustments are made to fit the manipulator’s kinematics and controller constraints. These introduce small deviations (typically millimeter-level) between the planned toolpath and actual execution. The source of mismatch can include kinematic approximations, controller smoothing, and discretization. Patterns have not been identified; deviations occur as a general trend. 
+
+\noindent \textbf{Impact}: Reduced contact quality during inspection—sometimes the probe loses contact, and other times excessive pressure occurs when the deviation is in the opposite direction. 
+
+\noindent\textbf{Current Mitigation Strategy}: Globally applying deeper toolpaths to ensure contact even when deviations occur. 
+
+\noindent\textbf{Sample Illustration}: During a raster scan, the probe pressed harder than intended on one section of the test piece because the executed trajectory deviated inward by several millimeters, causing high contact force. 
+\end{mdframed}
+ 
+\begin{mdframed}
+\textbf{Name}: Motion Planning Failures 
+
+\noindent \textbf{Context}: If the offline trajectory is planned successfully, execution is deterministic. However, dynamic corrections after base adjustments do not check reachability, leading to planning failures during runtime. 
+
+\noindent \textbf{Impact}: Failure to inspect or robot getting stuck; requires operator intervention and sometimes mission abort. 
+
+\noindent\textbf{Current Mitigation Strategy}: State machine retries planning and moves to a neutral home pose; recovery behaviors are basic and not always successful. 
+
+\noindent\textbf{Sample Illustration}: During inspection, after a base correction, the manipulator failed to compute a valid trajectory for the next waypoint. The state machine retried but eventually aborted, requiring operator intervention. 
+\end{mdframed}

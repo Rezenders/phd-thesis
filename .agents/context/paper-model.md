@@ -19,9 +19,12 @@ Facts below were confirmed from repository evidence on 2026-11-05.
   `\include` lines.
 - Preamble/macros: `dissertation.tex` (shared macros such as `\entity`,
   `\relationship`, `\attribute`, `\runtime`, `\kw`, PDDL/TypeQL listing languages),
-  `abbreviations.tex`, and the PLANTA paper configuration `pddl/config/preamble.tex`,
-  `pddl/config/macros.tex`, `pddl/navigation_experiment/plots/paper_support.tex`.
-- Figures: `figs/` (thesis), plus per-chapter `suave/figures/`, `pddl/figures/`.
+  `abbreviations.tex`, the PLANTA paper configuration `pddl/config/preamble.tex`,
+  `pddl/config/macros.tex`, `pddl/navigation_experiment/plots/paper_support.tex`, and
+  the Tactical Retreat configuration `tactical_retreat/config/preamble.tex`,
+  `tactical_retreat/config/macros.tex`.
+- Figures: `figs/` (thesis), plus per-chapter `suave/figures/`, `pddl/figures/`,
+  `tactical_retreat/figures/`.
 - Editorial material: none yet. `TODO` holds author reminders.
 - Inactive sources (not built): `type/type.tex`, `ipa/ipadissertations_2018.tex`,
   `appendix-a/` (commented out in `dissertation.tex`).
@@ -58,13 +61,12 @@ chktex -q dissertation.tex                              # optional lint, no base
 | 2 | `suave/suave.tex` | `suave` | SUAVE exemplar paper | thesis copy (paper published) |
 | 3 | `rosa/rosa.tex` | `rosa` | ROSA paper | thesis copy (paper accepted) |
 | 4 | `pddl/pddl.tex` + `pddl/sections/*.tex` | `pddl` | PLANTA paper and its electronic supplement | paper repo (generated) |
-| 5 | `tactical_retreat/tactical_retreat.tex` | `rosa_eval` | Tactical Retreat paper (imported 2026-12-17) | paper repo |
+| 5 | `tactical_retreat/tactical_retreat.tex` + `tactical_retreat/sections/*.tex` | `tactical_retreat` | Tactical Retreat paper (imported 2026-12-17) | thesis copy (frozen, thesis-owned) |
 | 6 | `conclusion/conclusion.tex` | `conclusion` | Conclusion and future work | thesis |
 | back | `cv/cv.tex`, `publications/publications.tex` | | CV and publication list | thesis |
 | sep. | `propositions.tex` | | TU Delft propositions | thesis |
 
-The directory name `pddl/` and the label `rosa_eval` are historical. They belong
-to PLANTA and Tactical Retreat respectively.
+The directory name `pddl/` is historical: it holds PLANTA.
 
 ## Paper Chapters: Source of Truth and Sync
 
@@ -92,9 +94,27 @@ paper. Edits to scientific content belong in the paper source, not the chapter.
 
 - Paper repo: `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/` (entry `main_els_sc.tex`).
 - PDF: `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/build/tactical_retreat.pdf`.
-- The paper is complete (methodology and results final, author 2026-12-14) and was
-  imported into `tactical_retreat/tactical_retreat.tex` on 2026-12-17. No sync
-  mechanism exists.
+- The paper is complete (methodology and results final, author 2026-12-14). It was
+  imported on 2026-12-17 from the paper repo's HEAD (`f662103`) by the one-shot
+  script `tactical_retreat/import_from_paper.py`. **Do not run the script again**;
+  it would overwrite thesis formatting work.
+- Like PLANTA, the copy is frozen and thesis-owned: `tactical_retreat/sections/`,
+  `figures/`, `tables/`, `tikz/` and `config/` take **formatting-only edits** to fit
+  the thesis template. Content changes go to the author.
+- Mechanical transformations applied by the import: asset and `\input` paths
+  prefixed with `tactical_retreat/`; every label/ref key prefixed with `tr:`
+  (including `\svgfigure` labels, built as `tr:fig:<name>` in `config/macros.tex`);
+  citation keys renamed via `CITE_KEY_MAP` to existing thesis keys; `\appendix`
+  dropped, so the paper's appendix is the last section (`Elicited Uncertainties`);
+  30 missing bib entries appended to `dissertation.bib`.
+- `tactical_retreat/tactical_retreat.tex` holds the chapter title, abstract, footnote,
+  `\input` list and the paper's Funding statement (unnumbered, last).
+- `tactical_retreat/config/preamble.tex` and `macros.tex` are hand-adapted from the
+  paper's `preamble.tex`/`macros.tex` (only what the chapter uses). The SVG class
+  diagrams are the PDFs the paper's svg package had exported, so no
+  `-shell-escape` is needed. `\textubuntu` uses the system Ubuntu font, with a
+  sans-serif fallback.
+- Pending items: `editorial/TODO_Tactical_Retreat.md`.
 - All paper results use the procedural Xtext/EMF knowledge base. TypeDB was removed
   from the paper.
 

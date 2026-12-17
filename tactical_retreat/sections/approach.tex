@@ -1,0 +1,100 @@
+% !TEX root = ../../dissertation.tex
+\section{Approach: \approachname}\label{tr:sec:tr_approach}
+
+% \gustavo{Being very pragmatical: I think this introduction to section 4 could be drastically reduced. I don't think it is the correct place to explain MAPE-K. Also, I dont think we should separate in ``\\paragraphs'' the explanation of each step of the MAPE-k for the proposed approach.
+% I suggest we rewrite it following Carlos' suggestion ``the structure of the section should reflect a narrative driven by the research questions''. We could use a argumentation strategy of first explaining the problem/difficulty of doing case-based reasoning, like why it is hard and what is needed to realize a solution for it (perhaps the why is hard should have less focus here and more in the intro). This will result in the need for all we did (this is not what happened in reality but that is life haha). Something like: Missing adaptation tactics~(Adaptation-policy incompleteness) → case-based reasoning → knowledge requirements → interconnected runtime models → cross-model similarity heuristics → selecting tactics that are not designed for that requirement~(adaptation-policy improvement). 
+% For example, 
+% ``To enable a managing system to perform case-based adaptation, it must be capable of identifying suitable adaptation tactics even when no tactic has been explicitly defined for a particular requirement violation. This requires reasoning about the applicability of existing tactics to situations beyond those for which they were originally specified. To support such reasoning, the managing system must possess knowledge of the managed system's quality requirements, its current operating context, the available adaptation tactics and their applicability conditions, as well as the system's software architecture and its variation points. Crucially, this knowledge must also capture the relationships between these elements, allowing the managing system to identify similarities between requirements and operational conditions and determine which existing tactics may be suitable for a previously unaddressed situation. To provide this knowledge, we propose representing the self-adaptive logic through six interconnected runtime models: architecture, variability, resolution, context, requirements, and tactics. Furthermore, we introduce a set of heuristics that exploit the relationships between these models to identify and prioritize potentially suitable adaptation tactics. This section describes these runtime models, their relationships, and the reasoning mechanisms that enable their use for case-based adaptation."
+% I suggest we include the bullet points with each model as you did. Remove the last 2 bullet points with the contributions and section overview. }
+
+
+As established, this work aims to provide a design for a self-adaptive system capable of improving adaptation policies at runtime. We identify that a prerequisite is providing a self-adaptive system with reflection capabilities. In order to improve adaptation policies at runtime autonomically, awareness needs to exist of the current adaptation policy, how it relates to other parts of the system, and how it could be modified. Therefore we undergo a process of \textit{reification}, where details of the self-adaptive system are described as conceptual models. These models are used as runtime models to expose the entities and their relationships that make up a self-adaptive system, to allow them to be reasoned over and modified. We design a number of competency questions that the models should be able to answer at runtime to perform self-adaptation. Complementarily, we design a knowledge base that reasons over the current state of the models to answer the competency questions.
+
+\noindent The models which constitute our knowledge base are:
+\begin{enumerate}
+    \item Architecture Model - Represents the runtime software architecture of the managed subsystem.
+    \item Variability Model - Represents the current configuration of the managed subsystem, and defines the legal configurations it can be in.
+    \item Resolution Model - Represents the mapping of variability to modifications of the software architecture.
+    \item Context Model - Represents information about the environment and the robot's state based on data received through component interfaces.
+    \item Requirement Model - Represents quality requirements the managed subsystem should satisfy during operation.
+    \item Tactic Model - Represents tactics to describe which configuration change should be chosen based on the state of the context, requirements, and managed subsystem's current configuration.
+\end{enumerate}
+
+Once runtime models are available, they can be leveraged for improving adaptation policies autonomically. In this paper we specifically choose to do so through case-based reasoning. However, we foresee that other techniques could be used, such as machine learning, search algorithms, or even generative AI, as discussed in \Cref{tr:sec:tr_discussion}. We support case-based reasoning by designing a second set of competency questions. These cover the necessary steps for case-based reasoning, which are to establish the similarity between the current problem and existing cases, to then derive a new solution \cite{kolodner1992introduction}. While an adaptation policy maps states of the system to adaptations, case-based reasoning defines new mappings through knowledge reuse.  
+
+
+
+% Our approach represents the knowledge of MAPE-K through its six runtime models.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.85\linewidth]{tactical_retreat/figures/TRPattern.pdf}
+    \caption{MAPE-K Control Pattern}
+    \label{tr:fig:MAPEKControlPattern}
+\end{figure}
+
+As mentioned in \Cref{tr:sec:tr_background}, self-adaptive systems are often described as a MAPE-K feedback loop. 
+\Cref{tr:fig:MAPEKControlPattern} depicts the MAPE-K control pattern of our approach. Weyns \etal define a graphical notation for the representation of decentralized MAPE-K control \cite{weyns_patterns_2013} which we reuse. As can be seen, there are three abstract groups containing MAPE-K components. The group labeled KB defines a centralized knowledge base, a monitoring component which updates the states of the runtime models, and a centralized planning component for the configuration of the managed system as represented in the variability model. The TASK group represents any number of MAPE loops, each corresponding to a task the robot performs. Instances of this group monitor via the knowledge base, and independently analyze and execute adaptations on the managed system. Lastly, the META group represents a second-order MAPE-K group, an instance of hierarchical control. Rather than monitoring the managed system, it monitors instances of the TASK group. This feedback loop monitors how well the adaptation policy of a TASK group is performing in terms of requirement satisfaction, analyzes this, and plans adaptations to it. This is where case-based reasoning takes place. For case-based reasoning, the analysis would determine that a requirement is not satisfied despite the existing tactics in the policy being exhausted, it would then analyze the situation to determine which other tactics may be suitable, plan and then execute the usage of it in its managed group. When on the next loop iteration it determines the new tactic was effective, it adapts the adaptation policy to include that new discovery.
+
+
+
+
+
+
+
+
+
+
+
+
+
+% % TLA placement, explain mape-k loops.
+
+
+% We now give a high-level overview of how the phases of MAPE-K are performed in the managing system.
+
+% \paragraph{Monitor} The monitoring phase consists of keeping the states of each of the runtime models up to date. The runtime models co-exist as one interconnected knowledge base. This has differing implications per model. The architecture model maintains an awareness of which components are currently running, through which interfaces these components are connected, and the current values of their various parameters. The context model consists of a set of context variables, each tied to data emanating from a component interface. The variability model maintains the configuration of the managed system, should a configuration change (due to a tactic or otherwise) result in a change the configuration is modified to reflect this. If the resolutions to architectural modifications in the resolution model do not actually take effect, this makes the resolution unavailable. The satisfaction of each requirement is evaluated based on the updated state of the context model. Each tactic has a guard which triggers it, this guard is based on the current configuration and state of the context.
+
+% In the remaining decentralized task-specific managing system components, the state of the knowledge is monitored. 
+
+% \paragraph{Analyze - Plan}
+% The analyze phase typically consist of using the information of the monitor phase to determine whether an adaptation should be performed. In our design, this is left at the discretion of the task-specific managing system component's implementation. Through a strategy pattern, it is at the discretion of the user to define an analysis and planning phase which decides which tactics should be applied. 
+
+
+% \paragraph{Plan}
+% The planning phase 
+
+% In our approach we have chosen to add a secondary MAPE-K loop through a meta-managing system. Rather than adapting the managed system, this higher-level loop adapts the knowledge of the managing system.
+
+% Our four contributions are:
+% \begin{enumerate}
+%     \item A set of six meta-models representing a self-adaptive system. (RQ1 - \Cref{tr:subsec:metamodels})
+%     \item The instantiation of the six meta-models as runtime models capable for self-adapting an autonomous robot. (RQ1 - \Cref{tr:subsec:metamodels})
+%     \item An appropriation of the runtime model towards allowing case-based reasoning to improve adaptation policies at runtime. (RQ2 - \Cref{tr:subsec:cbr})
+%     \item A process for deriving the each model from an existing robotic system (RQ3 - \Cref{tr:subsec:process})
+% \end{enumerate}
+
+
+
+
+
+
+% Autonomous robotics systems, which are typically based on a three-layer architecture \cite{} differ from the typical systems endowed with self-adaptation in that they tend to have an explicit notion of a mission. These missions describe the operations to be carried out by the robot and the tasks these consist of. The tasks are then separately mapped to the functional components (both physical and software) which enable them to be carried out. For example, a `pick and place' mission in the simplest case requires components for navigation such as wheels and a path planner as well as those for manipulation such as a gripper and motion planner. Irrespective of whether a robot is self-adaptive or not, a sufficiently complex use case will have a mission specification. This was part of the rationale behind the work in ReBeT \cite{rebetacsos}, which embeds software components which enable self-adaptation into the mission specification. In that work, behavior trees were the planning formalism used for mission specification. Two primary contributions enabled self-adaptation: Quality Requirement decorators (QRDecorators) which represented adaptation goals, and Architectural Adaptation decorators (AdaptDecorators) which represented the adaptation logic. By embedding these self-adaptation elements in the mission specification, the subproblem `task and software architecture co-adaptation' \cite{CAMARASoftwareArchitectureTask2020,rosa} was addressed. This subproblem entails the fact that due to a mission consisting of multiple tasks, it is necessary to specify adaptation logic which can handle task-specific uncertainties as well as system-wide uncertainties and the tradeoff between these. In other words, as the assigned task of the robot changes, this has implications for the adaptations that should be performed of the software architecture.
+
+
+% \subsection{Running Example}
+% \new{To help explain our approach, we will be making use of a running example throughout the remainder of this section. Our running example is that of the TIAGo mobile manipulator by PAL Robotics. The TIAGo in question is equipped with two arms with parallel end effectors, and a differential drive base. TIAGo's onboard software provides it with skills such as navigation, manipulation, and basic human robot interaction capabilities such as facial recognition and speech. In our example TIAGo is tasked with exploring a mapped out space in search of specific scattered throughout. Each object needs to be returned to a predetermined location provided for that type of object. While TIAGo navigates, it is affected by uncertainties which affect its ability to navigate. Specifically, at any time new obstacles may appear in the space which were not previously there.}
+
+\subsection{Conceptual Models and Competency Questions}
+%how do they enable adapting  policies?
+\label{tr:subsec:metamodels}
+\input{tactical_retreat/sections/approach-metamodels}
+
+\subsection{Case-based Reasoning}
+\label{tr:subsec:cbr}
+\input{tactical_retreat/sections/approach-cbr}
+
+
+\subsection{\approachname Process}
+\label{tr:subsec:process}
+\input{tactical_retreat/sections/approach-process}    

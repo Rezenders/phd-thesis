@@ -1,0 +1,402 @@
+%! TEX root = ../main_els_sc.tex
+RQ1 asks a knowledge question, rather than posing a design problem, particularly it is an \textit{analytical} knowledge question. Analytical knowledge questions are defined by Wieringa as questions ``about the conceptual frameworks that we can use to structure our descriptions of the world'' \cite{wieringa2014design} -- in contrast to empirical knowledge questions which consist of gathering data from the world. In answering this knowledge question we have relied on our collective extensive experience with robotics self-adaptation as authors, as well as relevant studies from our prior systematic mapping study of the field \cite{ALBERTS2025112258}. Based on the models, we then solve a design problem of using these for self-adaptation at runtime, with the design artifact being the set of competency questions we provide. We now consider each meta-model, describing its concepts and providing the corresponding competency questions for runtime usage. Each of the competency questions is informed by the monitoring done by the KB group, and can potentially be asked by a TASK group. For example, when planning through interaction with the Plan component of the KB group a TASK group can require competency question Var3. For each meta-model we provide a UML class diagram describing the key entities and their relationships.
+
+% Our stated aim is to improve adaptation policies at runtime in an automated fashion. The first step in doing so is to formalize the adaptation policy itself.
+
+% For our approach, we have abstracted a self-adaptive robotic system into \numberofmodels distinct but interconnected models that conform to \numberofmodels \textit{meta}-models. In the remainder of this subsection we describe each meta-model, the purpose of its corresponding model within our approach, and its relationship to the other meta-models.
+
+% In the following sections we cover the meta-models one by one. Besides their conceptual description, we also provide the design for the competency questions their runtime counterparts should be capable of answering.
+
+
+
+\subsection*{Architecture}\label{tr:subsubsec:architecturemodel}
+%the key message about this meta-model
+Our approach to self-adaptation is architecture-based, relying on an architectural representation of the managed system that is maintained and adapted at runtime.
+% The use of architectural representations makes the architecture model an essential part of our approach.
+Specifically, we adopt a component-and-connector architectural view \cite{Clements2011}. Although several architectural views exist, modern robotic software implementations predominantly follow a logically distributed component-based architecture~\cite{Kortenkamp2016}, making a component-and-connector view particularly suitable.
+We therefore adopt the architectural meta-models developed as part of the RosTooling framework by Hammoudeh Garc{\'\i}a \etal \cite{hammoudeh2021bootstrapping}, which corresponds to the architectural implementation of ROS and provides an architectural representation of ROS-based systems. However, our approach is not restricted to ROS. Other meta-models providing equivalent component-and-connector views, such as one based on OROCOS~\cite{bruyninckx2003orocos}, could also be used.
+% For our approach we choose a meta-model which corresponds to the architectural implementation of ROS, and therefore provides a view of ROS-based systems, however it is reasonable to state that any meta-model offering a component-and-connector view over a robotic system could take its place \eg based on the implementation of OROCOS \cite{bruyninckx2003orocos} instead.
+As a runtime model, the architecture model continuously reflects the system's current software architecture. This bidirectional connection between the architecture model and the system's runtime architecture is maintained regardless of whether architectural changes result from self-adaptation or human intervention.
+  % While most changes to the configuration would occur due to the adaptations of the managing system to the managed system, other changes introduced by e.g. a change in task, or human intervention, are also reflected in it.
+
+
+% For the architecture meta-model we are re-using the meta-models developed as part of the RosTooling framework of Hammoudeh Garc{\'\i}a \etal \cite{hammoudeh2021bootstrapping}.
+
+\svgfigure{tactical_retreat/figures/sys_class_diagram.pdf}{RosSystem Meta-Model}{architecture_rossystem}
+% \svgfigure{tactical_retreat/figures/architecture_ros_pt1.pdf}{ROS Meta-Model cont.}{architecture_ros_pt2}
+
+RosTooling consists of two meta-models reflecting the architectural style of ROS. The first, the RosSystem meta-model~(Figure \ref{tr:fig:architecture_rossystem}), describes the deployment of components described in the second, the ROS meta-model~(\Cref{tr:fig:architecture_ros_pt1}). In particular the RosSystem meta-model captures the changes made at deployment-time to ensure a connected architecture and the customization of parameters for a specific deployment scenario. It is important to establish that what are usually referred to as software components, are referred to as `nodes' in ROS.
+% Figure \ref{tr:fig:architecture_rossystem} depicts a class diagram of the abstractions in the ROSSystem meta-model.
+As can be seen, the meta-model is almost entirely composed of references to entities from the ROS meta-model. The entities prefixed by \textubuntu{Ros}, (\eg \textubuntu{RosNode}, \textubuntu{RosInterface}) represent runtime versions of their corresponding ROS meta-model entities (\eg \textubuntu{Node}, \textubuntu{ServiceServer}). The attributes of these runtime versions represent deployment-time overrides. For example, if there are two pairs of unique \textubuntu{Publisher}s and \textubuntu{Subscriber}s associated with a single \textubuntu{TopicSpec}, overriding their name attributes determines which publishers and subscribers communicate after deployment. As a concrete example, in Nav2, a popular ROS~2 navigation library, several \textubuntu{Node} instances can potentially command a robot's velocity. Each of these nodes  contains a \textubuntu{Publisher} with a \textubuntu{TopicSpec} of type Twist (linear and angular velocity). The robot itself has a \textubuntu{Subscriber} for Twist messages, typically with an interface name of `cmd\_vel'. At deployment time, the \textubuntu{Node} which is chosen to command velocities to the robot is remapped to use the `cmd\_vel' interface name, while other \textubuntu{Node}s that would otherwise publish Twist messages to `cmd\_vel' are remapped to different interface (often intermediary) names. Remapping can also be done for service and action names.
+
+\svgfigure{tactical_retreat/figures/ros_class_diagram.pdf}{ROS Meta-Model}{architecture_ros_pt1}
+
+
+The second, the ROS meta-model, describes ROS packages, the components they are composed of, and the interfaces through which they interact.
+Components are represented as \textubuntu{Node}s which are grouped into \textubuntu{Package}s. Each \textubuntu{Node} can have any number of interfaces through service clients and servers, action clients and servers, and topic publishers and subscribers, and any number of \textubuntu{Parameter}s. The specifications of these interfaces are represented by \textubuntu{ServiceSpec}, \textubuntu{ActionSpec}, and \textubuntu{TopicSpec}, respectively. In ROS there is a convention of grouping interface specifications into a separate \textubuntu{Package}. For example, the Nav2 navigation stack includes the \texttt{nav2\_msgs} package, which defines message, service, and action types used by other Nav2 packages.
+% Other packages can reuse these definitions in isolation by declaring a dependency on the interface package, represented in the meta-model as a \textubuntu{Dependency}.
+ % The aforementioned services, actions, and topics have explicit specifications (\textubuntu{ServiceSpec} etc.), which often exist in their own \textubuntu{Package}s. For example, in the popular ROS2 package Nav2 there is a single package named `nav2\_msgs' which specifies all the interfaces for services, actions, and topics used throughout the library's remaining roughly 30 packages. Interface packages like `nav2\_msgs' are often re-used in other libraries as a \textubuntu{Dependency}.
+
+The set of components running in a robotic system may change during operation. For example, a robot performing a sequence of tasks may deploy the necessary components for the next task while removing the components only needed for the previous one. The software architecture therefore changes at runtime, and the managing system needs to be aware of which components are currently available for adaptation.
+% In essence, the software architecture of the system changes dynamically. To perform self-adaptation, it is necessary to be aware of which components are currently available and can be adapted.
+
+This work considers two types of architectural adaptation: changing the parameter values of components and cycling through their lifecycle.
+Therefore, the managing system must be aware of which parameters each component has and their current values. This knowledge prevents reconfigurations that would set a parameter to a value it already has, and supports interpreting the observed behavior of the system. For example, undesirable behavior may be attributed to a current parameter value, motivating an adaptation that changes that value.
+% informs observations of the system's current operation. For example, one can establish a cause-and-effect between a current parameter value and undesirable system behavior to inform adaptations to correct that behavior.
+
+As mentioned in \Cref{tr:sec:tr_background} ROS~2 lifecycle nodes expose a managed lifecycle as a state machine, of which state transitions can be triggered at runtime. Activation and deactivation control whether a node performs its managed functionality, enabling architectural adaptation without removing or redeploying the node. For example, the system can switch between two alternative nodes that are already deployed and configured by deactivating one and activating the other. The managing system must therefore know the current lifecycle state of each lifecycle node. \Cref{tr:tab:arch_competency} summarizes the competency questions concerning component availability, parameters, and lifecycle states that the architecture model answers at runtime.
+% A node's lifecycle state determines which functionality it provides: an active node typically provides all of its interfaces, whereas the remaining states provide reduced or no functionality. Lifecycle transitions therefore enable architectural adaptation without launching or shutting down nodes. For example, two alternative nodes can be swapped by deactivating one and activating the other.  The managing system must therefore know the current lifecycle state of each lifecycle node. \Cref{tr:tab:arch_competency} lists the competency questions that the architecture model answers at runtime.
+% In the architectural style of ROS~2, it is possible to manage the lifecycle of components. The state of the lifecycle indicates the functionality offered by the component. An `active' component typically offers all of its interfaces, but other states can be used to provide deteriorated functionality. By managing the lifecycle we can perform adaptations \eg hot-swapping two components can be performed through cycling through their lifecycles rather than unloading and loading components.
+
+\input{tactical_retreat/sections/competency_questions}
+
+\begin{table}[!ht]
+\caption{Competency questions supported by the architecture model}
+\label{tr:tab:arch_competency}
+\centering
+\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Competency question} & \textbf{Requires} \\
+\midrule
+Arc1    & \arcone    & - \\
+Arc2    & \arctwo    & - \\
+Arc3    & \arcthree  & - \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+ROS~2 provides interfaces that allow nodes to query which other nodes are running in the system, their parameter names and current values, and, for lifecycle nodes, their current lifecycle state. This work uses these interfaces to update the architecture model with the runtime knowledge needed to answer competency questions Arc1--Arc3 in \Cref{tr:tab:arch_competency}.
+% For competency questions Arc1-3 in \Cref{tr:tab:arch_competency} existing interfaces within ROS~2 which allow any node to determine the presence, current lifecycle state, and current parameter values of any other node are leveraged to allow answering the questions.
+
+% The nodes for which this information is maintained is constrained to those featured in the RosSystems provided by the architecture model.
+
+% Each \texttt{Node} and each \texttt{Parameter} offers a potential architectural adaptation.
+
+% \begin{minipage}{\linewidth}
+% \begin{lstlisting}[language=Architecture, style=eclipseStyle]
+% pal_laser_filters:
+%   node: pal_laser_filters_node
+%   publishers:
+%     'scan':
+%       type: 'sensor_msgs/msg/LaserScan'
+%   subscribers:
+%     'scan_raw':
+%       type: 'sensor_msgs/msg/LaserScan'
+%   parameters:
+%     'filter.name':
+%       type: String
+%       value: "footprint_filter"
+%     'filter.params.inscribed_radius':
+%       type: Double
+%       value: 0.275
+%     'input_topic':
+%       type: String
+%       value: "scan_raw"
+%     'output_topic':
+%       type: String
+%       value: "scan"
+% \end{lstlisting}
+% \end{minipage}
+
+\subsection*{Variability}\label{tr:subsubsec:variabilitymodel}
+\svgfigure{tactical_retreat/figures/var_class_diagram.pdf}{Variability Meta-Model}{variability_class_diagram}
+%the key message about this meta-model
+The variability model structures and constrains the adaptation space (the set of all possible adaptations) of the managed system. As described in the previous section, in our approach all component parameters and lifecycle states are potential targets for adaptation. For complex systems with many components, these possibilities can create a large adaptation space making it difficult to determine which adaptation to perform. While components provide functionality in the system, the variability model abstractly represents the system's overall functionalities. It supplements this with information on how functionalities relate to one another, and the variability of each functionality. For example, a mobile robot's navigation functionality may have multiple alternative local path planner components.
+% Practically, the variability model provides a means for a stakeholder to embed knowledge about the software architecture in the self-adaptive system. Without it, each parameter is seen as equally important, but through the lens of the variability model, the system becomes aware of the roles of parameters.
+The variability model describes the relationship between functionalities as constraints between variation points. It leverages the structure provided to the adaptation space by also reducing its size, dictating that only a subset of configurations of the system is legal. For example, one of the alternative local path planners may not be compatible with a specific global path planner. The provenance of the constraints can also be a stakeholder concern, such as the need for certification, or an unchanging hard limitation of the system \eg maximum power usage.
+
+% BY separating the concrete realization of architectural variants from the variability model and specifying it in a resolution model, the variability model remains at a higher level of abstraction. Consequently, the same variability model can admit different architectural realizations, enabling reuse across systems that share its variation points and constraints despite differences in their software architectures.
+It is important to mention that the variability model in connection with the resolution model engages in polymorphism. That is, rather than refer to specific components or parameters in the variability model, we instead stay at the level of abstraction of functionality, the realization in terms of the components of a specific system is instead provided by the resolution model. By separating these concerns the variability model can be reused across systems with differing software architectures.
+% In terms of self-adaptation, a potential approach is to view the robot's software architecture as a highly-configurable software system. By doing so one can then determine optimal adaptations through search-based methods which exhaustively reconfigure the system (without considering domain knowledge) and observe the effect, such as in the work by Jamshidi \etal \cite{jamshidi2019machine}. However, it is our belief that developers of a robotic software system already possess knowledge of the software architecture to the extent of mapping out its variability. In other words, such a developer understands which components are alternatives to each other and not, and which parameters of a component affect the robot's behavior for their specific use case and which do not.
+% Leveraging this knowledge is beneficial for self-adaptation. Rather than viewing the identification of optimal runtime configuration of the \textit{whole system} as a search problem, we instead constrain the set of possible architectural configurations by constructing a view over the software architecture. This view filters out out the aforementioned components and parameters which are not pertinent, and eases the adaptation problem by ultimately resulting in fewer potential adaptations to consider.
+% To that end, our approach makes use of a variability model. The variability meta-model provides the concepts that allow a developer to specify that view over the architecture.
+For the concepts of the variability meta-model we use an existing formalism, feature models.
+
+Feature models \cite{kang1990feature} are commonly used in industry and research for representing software product lines. Different variations of a product are represented in terms of its features, combinations of which can be selected to result in one specific software product. For example, in Nav2 there is an optional functionality of smoothing velocity commands to the robot, therefore there exist at least two versions of the Nav2 software product, one with the smoothing functionality selected and one without. As with the architecture meta-model in \Cref{tr:subsubsec:architecturemodel}, for the variability meta-model we are re-using a set of meta-models by Horcas \etal \cite{horcas2020extensible}. In their work they provide a set of reusable and extensible meta-models of feature models.
+
+
+We describe our variability meta-model using a class diagram in Figure \ref{tr:fig:variability_class_diagram}. As can be seen, \textubuntu{Feature} instances play a central role. An \textit{abstract} \textubuntu{Feature} (not a leaf) indicates a piece of functionality and can only have a single child. There are \textubuntu{Feature} subclasses with a set of multiple \textubuntu{Feature} children to indicate a variation point, the children are either in an \textubuntu{OrGroup}, an inclusive OR where one or more children can be selected, or a set of \textubuntu{Alternative}s, an exclusive OR (XOR) where only child can be selected at a time.
+Additionally, we allow specifying cross-tree constraints through the \textubuntu{CrossTreeConstraint} entity from Horcas \etal \cite{horcas2020extensible} meta-model, specifically the subclass \textubuntu{AdvancedConstraint}. These dictate constraints on the selection of a \textubuntu{Feature} or what constitutes a legal configuration beyond its siblings. While the \textubuntu{Alternative} constrains that only one child can be selected at a time, a cross-tree constraint can place arbitrary selection constraints between disparate branches of the feature model. In our meta-model the eight possible constraints are listed under the \textubuntu{TermType} enum. As an example, a robot with a noise-sensitive motor feature may have an \textubuntu{implies} operand, requiring the use of the aforementioned velocity smoothing feature of Nav2.  A \textubuntu{Term} represents a chain of features separated by \textubuntu{TermType} operands, with the minimum length being two features.
+
+As stated in the beginning of the section, the variability model structures and constrains the adaptation space. At runtime the latter role is used as means of checking adaptations. This contrasts with approaches that use variability models to serve as an adaptation policy, \eg the work by Metzger \etal \cite{Metzger2024}. In our work,  the adaptation policy is instead handled by the tactic model detailed in \Cref{tr:subsec:tacticsmodel}. We describe the competency questions the variability model handles in line with this role in \Cref{tr:tab:var_competency}.
+
+\begin{table}[!ht]
+\caption{Competency questions supported by the variability model.}
+  % See caption of \Cref{tr:tab:arch_competency} for more information.}
+\label{tr:tab:var_competency}
+\centering
+\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Competency question} & \textbf{Requires} \\
+\midrule
+Var1    & \varone                   & - \\
+Var2    & \vartwo                   & - \\
+Var3    & \varthree                 & Var1, Var2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The main competency question is Var3, which is supported by Var1 and Var2. When variants are selected or deselected, the variability model ensures that the resulting configuration is legal with respect to the imposed constraints. For example, consider a feature model in which variants A and B are children of an \textubuntu{Alternative}, with A currently selected, and a cross-tree constraint stating that B implies C. In response to a request to select B, the variability model imposes the following sequence of changes: deselecting A, selecting B, and then selecting C.
+
+An alternative design would be to require each request to specify all configuration changes needed to satisfy the constraints. In the example above, a request to select B would also need to specify that A should be deselected and C selected. Otherwise, the variability model would reject the request. However, this would require the requester to account for the constraints and current configuration already maintained by the variability model, weakening the separation of concerns between the requester and the model.
+% We acknowledge that this approach has drawbacks, as one simple change can lead to chain of changes throughout the configuration of the system. An alternative approach would see the variability model guarding changes, only permitting those which are complete. To continue the example, the request instead of selecting A would need to already initially provide that A should be deselected and C selected, if not, the variability model simply blocks the change from occurring. However, we believe this breaks a separation of concerns between the origin of the request to select or deselect, and the variability model itself, as it would inevitably requires both sides to maintain awareness of the constraints and current configuration.
+
+% As covered in \Cref{tr:subsubsec:variabilitymodel}, the variability model allows defining a number of constraints between variation points or features. This has implications for the selection and deselection of features, it can be that selecting feature A requires selecting feature B, or even excludes the selection of another feature C. Additionally, there are implicit constraints by the types of features, such as that an Alternative cannot have more than one child feature selected at a time. As a system runs, due to adaptations or otherwise, the  current configuration (which features are selected) of the variability model changes.
+
+% Through competency question Var3 the knowledge base can provide the changes necessary from a current configuration (Var2) to support a new one in light of the constraints present (Var1). When the knowledge base is queried for selecting and deselecting a given set of features, the knowledge base answers whether the resulting configuration would be legal, and if it is what the other selections and deselections are necessary as a consequence.
+
+% We acknowledge that this is a greedy approach, an alternative design would see the query needing to provide the legal configuration, and the knowledge base determining its legality using the constraints; however, we assume that it is a priority to achieve the new configuration that results from the requested selections.
+
+% At runtime we maintain a live version of the variability model. Before any features are selected the constraints posed both by cross-tree constraints and potential parent \textubuntu{OrGroup} or \textubuntu{Alternative} are upheld. Practically speaking, where the architecture meta-model describes \textit{what} can be adapted, the variability meta-model describes \textit{how} the user permits it to be adapted, based on domain and business constraints. The runtime usage of the variability model
+
+
+
+% Our implementation of a variability model is in line with the concept as known from research in (dynamic) software product lines. It allows one to express those things about the system which can be changed at runtime. We have chosen to implement this model based on work by  For our own purposes, we have chosen the model $M_{15}$, which covers a basic feature model along with cross-tree constraints. These cross-tree constraints include being able to specify that one feature requires or excludes the activation of another to be activated itself. By virtue of the design of Horcas \etal's work, increasing the complexity of the feature models would be straightforward. We created an XText DSL from this model, and link this to our other models. Particularly, each Resolution Model allows specifies what should happen when each feature is selected or deselected.
+% \begin{minipage}{\linewidth}
+% \begin{lstlisting}[language=Variability, style=eclipseStyle]
+% name PathPlanner
+% root selected Feature Navigate
+% children
+% {
+%     mandatory selected Feature PathPlanning
+%     children
+%     {
+%         mandatory selected Alternative Planner
+%         children
+%         {
+%                 Feature NavFn,
+%                 selected Feature SMAC2D,
+%                 Feature SMACLattice
+%         },
+%         Alternative Smoothing
+%         children
+%         {
+%                 Feature Simple,
+%                 Feature SavitzkyGolay
+%         }
+%     }
+% }
+
+% crossTreeConstraints
+% {
+% 	SMACLattice excludes Simple
+% }
+% \end{lstlisting}
+% \end{minipage}
+% As is standard, the feature model is specified as a tree. On line 3 the root of the tree is indicated as being the feature `VELOCITY\_SMOOTHER'. It is then indicates it has children (line 4), and that this is one child, a a set of alternatives called `MAX\_SPEED' (line 5). This alternative set has children which, by design, can only have one be `selected' at a time, in this case LOW\_MAX\_VEL by default (line 7). Alternatives to LOW\_MAX\_VEL are listed on lines 8-9. Lastly, on line 14 it is possible to specify the cross-tree constraints, e.g. one feature requires or excludes another to be selected.  None of the three alternatives have children, therefore they are leaves and the tree is complete.
+
+
+
+\subsection*{Resolution}\label{tr:subsubsec:resolutionmodel}
+
+We separate the specification of variation points from the architectural options they correspond to through the resolution model. We adopt this concept from the work by Gherardi and Hochgeschwender \cite{rra_nico}. Due to this separation, once a variability model is specified, it can survive changes to the system's corresponding architecture model. This is achieved by having the resolution model map variant selections and deselections to concrete architectural changes. When the architecture model changes, the user only needs to change the resolution model. Further, it could hold that a singular set of variability model specifications is reused across systems with similar functionalities (\eg a group of mobile manipulators), which then each have their own resolution and architecture model specifications.
+% The resolution model separates the specification of variation points from their concrete architectural realizations. We adopt this concept from the work by Gherardi and Hochgeschwender \cite{rra_nico}. By mapping feature selections and deselections to concrete architectural changes, the resolution model allows the variability model to remain unchanged as the architecture model evolves, provided that the variation points and their constraints remain applicable. Changes to the architectural realization of features can then be accommodated by updating the corresponding mappings in the resolution model. The same variability model could also be reused across systems that share these variation points and constraints, with each system having its own resolution and architecture models.
+
+
+In addition, the resolution model provides awareness of the feasibility of architectural changes.
+It brings together information about whether components can undergo the required changes and whether previous reconfiguration attempts had an effect. By indicating which feature selections and deselections cannot currently be realized through architectural changes, the resolution model further constrains the adaptation space alongside the variability model.
+% It is a separate place to coordinate whether the components that are subject to change are able to be adapted and whether they are responding to adaptation.
+% The resolution model also acts as an additional constraint to the adaptation space alongside the variability model, by providing that certain variation points cannot be resolved at a given moment in time, and therefore should not be selected in the variability model.
+
+%The above should capture the essence of this paragraph
+% This evaluation is necessary because tactic rule validity must rule out feature changes whose realization is architecturally infeasible, even when those changes are otherwise permitted by the variability model. The resolution model therefore constrains tactic reasoning to feature changes whose architectural realization remains executable on the running system.
+
+The resolution meta-model resolves the selection and deselection of \textubuntu{Feature}s of the variability meta-model into \textubuntu{Parameter} and \textubuntu{Node} changes from the architecture meta-model (Figure \ref{tr:fig:resolution_class_diagram}).
+
+\svgfigure{tactical_retreat/figures/res_class_diagram.pdf}{Resolution Meta-Model}{resolution_class_diagram}
+
+As can be seen, each \textubuntu{Resolution} consists of \textubuntu{Reconfiguration}s either assigned to deselecting or selecting a referenced \textubuntu{Feature}. Such a \textubuntu{Reconfiguration} either is a \textubuntu{SetParam}, changing the value of a specific parameter of the \textubuntu{RosNode} referenced by the reconfiguration, or in the case of that \textubuntu{RosNode} being a lifecycle node, changing its state to a given \textubuntu{LifecycleState} through a \textubuntu{SetLifecycle}. Note that by referencing a \textubuntu{RosNode} rather than a \textubuntu{Node} (as covered earlier) we ensure the \textubuntu{Reconfiguration} can only affect what should be a \textbf{deployed} node.
+%FunctionalMapping is dead
+% Additionally, \textubuntu{FunctionalMapping}s indicate which sub-trees of a variability model correspond to a specific ROS2 \textubuntu{ActionSpec} from the architecture model. This allows the user to indicate which variability is relevant to which part of the system's functionality. For example, the action `NavigateToPose' could be mapped to the abstract `Navigation' feature, to give an indication that any features without `Navigation' as a parent are not relevant to `NavigateToPose'; this will be of interest for the Tactic meta-model.
+
+\begin{table}[!ht]
+\caption{Competency questions supported by the resolution model}
+\label{tr:tab:res_competency}
+\centering
+\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Competency question} & \textbf{Requires} \\
+\midrule
+Res1   & \resone                                             & - \\
+Res2   & \restwo & Res1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+At runtime, the resolution model answers the two competency questions in \Cref{tr:tab:res_competency} by evaluating whether the architectural changes required to resolve a variant remain executable at runtime. It first evaluates whether an individual \textubuntu{Reconfiguration} is feasible under the current state of the architectural model. A \textubuntu{Reconfiguration} can be infeasible when: the referenced component is not available, the proposed lifecycle stage cannot be reached from the node's current stage, or previous attempts to perform the \textubuntu{Reconfiguration} did not result in the expected change to the component. This leads to Res2 which considers whether a \textubuntu{Resolution} as a whole is feasible: feasibility is derived by exception, such that a \textubuntu{Resolution} is presumed feasible and is marked infeasible only when any linked \textubuntu{Reconfiguration} is considered infeasible, since checking the absence of any failure is sufficient and avoids enumerating each linked \textubuntu{Reconfiguration} explicitly.
+
+% The resolution model imports a feature model and allow the specification of reconfiguration actions for when each feature of the model is selected or deselected (should this be permitted by the model). Due to the architectural style of ROS2, our reconfiguration actions consist of setting parameters and changing the lifecycle states of ROS2 nodes. In doing so, one must refer to the (lifecycle) nodes and parameters, here is where the connection is made to RosTooling. Besides the feature model, .rossystem files which represent the runtime architecture of a system in RosTooling are imported. Only nodes which feature in those .rossystem file can be mentioned in the reconfiguration actions, and there is of course validation which guarantees the presence of a specific parameter in that node.  The following listing illustrates a potential DSL entry for our running example:
+% \begin{minipage}{\linewidth}
+% \begin{lstlisting}[language=Resolution, style=eclipseStyle]
+% import "PathPlanner.variability";
+
+% Planner.NavFn:
+% select: SetParameter(nav2_plugins,selected_planner,"Navfn")
+
+% Planner.SMAC2D:
+% select: SetParameter(nav2_plugins,selected_planner,"SMAC2D")
+
+% Planner.SMACLattice:
+% select: SetParameter(nav2_plugins,selected_planner,"SMACL")
+
+% Smoothing.Simple:
+% select: SetParameter(nav2_plugins,selected_smoother,"simple")
+% deselect: SetParameter(nav2_plugins,selected_smoother,"disabled")
+
+% Smoothing.SavitzkyGolay:
+% select:  SetParameter(nav2_plugins,selected_smoother,"savitzky")
+% deselect: SetParameter(nav2_plugins,selected_smoother,"disabled")
+
+% \end{lstlisting}
+% \end{minipage}
+% Lines 2-3 import the other models, `navigation.rossystem' represents our encoding of one of the launch files for the ROS2 Nav2 library, specifically the one which launches the velocity\_smoother node featured on lines 7, 12, and 17. On the other hand `nav2.variability'  is the feature model of Nav2 we have assume present. On line 5 we begin defining each resolution, these need to correspond to features in the feature model, as seen in the explanation of the variability model, lines 6, 11, and 16 refer to features defined there. Lines 7-10, 12-15, and 17-19 specify the reconfiguration actions. `select' indicates reconfigurations for when that feature is selected/made active, and deselect the opposite. The `SetParameter' action takes the name of a node, here `velocity\_smoother', and a parameter which the rossystem specifies belongs to that node, in this case `max\_velocity'. Lastly, a new value is specified for the parameter, the type of this value is checked to ensure it matches the parameter's type, so in this case `max\_velocity' takes arrays of floating point numbers.
+
+
+% Upon deployment the AdaptationEngine parses all of the DSL entries for the current system for each of the \numberofmodels models as well as those for RosTooling which reflect the software architecture. This results in a complete set of interlinked resources \ie Java objects. The AdaptationEngine performs a number of tasks with these resources in coordination with TypeDB. We make use of XTend to generate TypeQL (TQL) queries which insert and retrieve data from the TypeDB knowledge base. The nature of these queries and the tasks they accomplish will be covered in the remaining subsections.
+\subsection*{Context}\label{tr:subsubsec:contextmodel}
+
+The context meta-model captures the system's context, which, following Turner's definition \cite{turner1998context}, consists of aspects of the environment, mission, and agent. At runtime, context models provide a selection of pertinent facts derived from the data produced by the system. We refer to these as context variables\footnote{Typically they would be referred to as features of the context, but within this paper that could cause confusion.}. These variables are useful for decision making and in our case inform self-adaptation decisions. Context variables are used to define the guards for tactics of the tactic model and as the information over which requirements are defined in the requirement model. The context meta-model itself has the purpose of providing the concepts for describing the provenance of each context variable. Provenance is represented by referencing interfaces of the architecture meta-model offered through \textubuntu{RosNode} instances.
+
+\svgfigure{tactical_retreat/figures/con_class_diagram.pdf}{Context Meta-Model}{context_model_diagram}
+
+In the meta-model (Figure \ref{tr:fig:context_model_diagram}), the context variables are represented by the \textubuntu{ContextVar}. Each \textubuntu{ContextVar} has a \textubuntu{DataSource}. A \textubuntu{DataSource} makes a \textubuntu{Reference} to the provenance of the data. Either a \textubuntu{QualifiedRef} pointing at an interface of the architecture model (we limit the types of interfaces to those that produce information rather than consume it) or a \textubuntu{CompositeRef} which instead references other \textubuntu{ContextVar} instances. Each \textubuntu{ContextVar} also describes functions over the data coming from the \textubuntu{DataSource}. These functions turn the data into information, making it a context variable. As a concrete example, there may be an architecture model with a \textubuntu{Publisher} of a \textubuntu{TopicSpec} for laser scans, there could then be a \textubuntu{ContextVar} called `nearest object', which has a function that filters for the laser beam with the shortest detected distance.
+
+
+% Carlos Hernandez Corbato
+% 2 October, 1:57 pm
+% I miss questions such as:
+% - which are the variation points?
+% - How many variants are there for each...
+% iliasger
+% 8 October, 10:14 am
+% Indeed! That's an interesting point. It seems that the variability model is indeed never asked at runtime for its variation points (like alternative decompositions of a feature). Instead, it is only consulted by engineers at design time. So it doesn't "drive" the runtime adaptation, it only constraints it. But it supports the (offline) design of adaptation actions. I think this is an excellent reflection/discussion point.
+
+\begin{table}[!ht]
+\caption{Competency questions supported by the context model}
+\label{tr:tab:con_competency}
+\centering
+\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Competency question} & \textbf{Requires} \\
+\midrule
+Con1   & \conone            & - \\
+Con2   & \contwo            & - \\
+Con3   & \conthree          & - \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The questions the context model is designed to answer at runtime are defined in \Cref{tr:tab:con_competency}. To be able to answer Con1 the knowledge base records the values for each variable as a sequence of timestamped measurements. Additionally, a rolling window of values is retained alongside the current value to allow queries that look at data over time (Con2). Each variable is linked to an interface configuration that describes how its values are obtained, recording the function name and the library that provides it, the arguments passed to the function, the collection period, and, when the value is collected through a server interface, the keyword arguments for that client request.
+
+% As covered in \Cref{tr:subsubsec:contextmodel} the context model captures observable quantities from the ROS system and the environment, referred to as context variables. The knowledge base records the values for each variable as a sequence of timestamped measurements (Con1). A rolling window of values is retained alongside the current value to allow queries that look at data over time (Con2). Each variable is linked to an interface configuration that describes how its values are obtained, recording the function name and the library that provides it, the arguments passed to the function, the collection period, and, when the value is collected through a ROS service interface, the keyword arguments for that service call. The current context variables' values are used to compute satisfaction degrees of requirements (Req2) and to evaluate tactic rule validity (Tac1).
+% The current context variables' values are used to compute satisfaction degrees of requirements (Req2) and to evaluate tactic rule validity (Tac1).
+
+
+% The context model allows specifying the details of various context variables. These variables are interpretations of data sources in the system which have a bearing on adaptation, meaning they can be used to determine whether an adaptation is warranted or the effect of it. The types of data sources available is determined by the architecture model and its style. As our architecture model is based on ROS2 potential sources of data are: subscribing to a topic, being a client to a service, or client to an action. The listing below exemplifies the context model.
+% \begin{minipage}{\linewidth}
+% \begin{lstlisting}[language=Context, style=eclipseStyle]
+% import "tiago.rossystem";
+% ContextVariable nearest_object
+% {
+%     origin: publisher: pal_laser_filters.scan
+%     type: float32 function_name "get_nearest_laser_scan_ratio"
+% }
+% \end{lstlisting}
+% \end{minipage}
+% On the first line we import a specific RosSystem which is the deployment environment, this constrains the set of potential data sources.  From lines 2-5 we define a context variable, at minimum this consists of referring to data source and providing a function name. The function name refers to an externally defined function which will be used to interpret the data source. For example, a scan message is interpreted as to whether it is `too\_close' by comparing the minimal distance scanned within to a threshold.
+
+\subsection*{Requirements}\label{tr:subsubsec:requirementsmodel}
+To allow representing the desired behavior of the system, we introduce the requirement meta-model (Figure~\ref{tr:fig:requirements_model_diagram}). This model represents \textit{quality} requirements which serve as adaptation goals for the self-adaptive system to meet through adaptation. The requirements meta-model is based on the RELAX language~\cite{whittle2010relax} for specifying requirements with uncertainty. The RELAX language is based on fuzzy branching temporal logic~(FBTL) \cite{fbtl} this entails that the requirements are expressed as fuzzy constraints. Doing so is beneficial as it allows quantifying the magnitude of uncertainty's effect on a system, as well as the relative benefit of different adaptations. For the sake of brevity we have not included all of the time-based expressions offered by RELAX in Figure~\ref{tr:fig:requirements_model_diagram}. However, these are a part of our meta-model and can be found in the provided source code \cite{tr_replication_package}.
+
+In the proposed meta-model, each \textubuntu{Requirement} corresponds to a specific \textubuntu{QualityAttribute}.
+This enables grouping requirements to indicate how well a system is performing in relation to a specific quality attribute.
+% While it increases the semantic richness of models of the meta-model, it also allows grouping requirements to indicate how well a system is performing in terms of that quality.
+For example, the aggregate satisfaction of requirements associated with \textubuntu{SAFETY} can be used to assess how safely the system is behaving overall. An optional \textubuntu{FeatureQualifier} references a \textubuntu{Feature} in the variability model and indicates that the \textubuntu{Requirement} is only in effect when that variant is selected.
+For example, the selection of a variant known to consume a large amount of power could serve as a precondition for a requirement limiting the system's overall power consumption. While that variant remains selected, the requirement influences the managing system to perform adaptations aimed at keeping power consumption within the specified limit.
+
+Each \textubuntu{Requirement} defines how its satisfaction is calculated through a RELAX \textubuntu{Expression}, which may be composed of other \textubuntu{Expression} instances. For example, \textubuntu{Shall} requires its child \textubuntu{Expression} to hold, whereas \textubuntu{Negation} negates its child's value.
+The class diagram is layered: each \textubuntu{Expression} at the same level as \textubuntu{Shall} operates on a child \textubuntu{Expression}, whereas \textubuntu{AsCloseLit} and \textubuntu{Statement} on the lower layer are terminal \textubuntu{Expression} types.
+\textubuntu{AsCloseLit}, which corresponds to `AS CLOSE AS POSSIBLE TO $q$' in RELAX, contains a \textubuntu{Quantifiable} expression $\phi$, for which a function $\Delta$ yields a quantity $\Delta(\phi)$.
+A \textubuntu{Statement} is either a \textubuntu{Quantifiable} that yields a Boolean value or a \textubuntu{Proposition} that expresses a condition over a \textubuntu{ContextVar} as an inequality.
+
+Each RELAX expression has a corresponding FBTL formulation. For example, \textubuntu{Shall} is formalized as \textbf{AG$\phi$}, requiring its child expression $\phi$ to hold at every state along all system execution paths. The \textubuntu{AsCloseLit} expression is formalized as $\textbf{AF}\bigl((\Delta(\phi)-q)\in S\bigr)$, where $\phi$ is a \textubuntu{Quantifiable} expression, $\Delta(\phi)$ is its associated quantity, and $q$ is the target literal value. The fuzzy set $S$ represents differences close to zero. Its membership function $\mu_S$ takes values in $[0,1]$. It equals $1$ at zero difference, $\mu_S(0)=1$, and decreases continuously as the difference moves away from zero in either direction. Thus, $\mu_S(\Delta(\phi)-q)$ measures how closely the quantity matches the target, while $AF$ expresses eventual satisfaction along all paths.
+
+\svgfigure{tactical_retreat/figures/req_class_diagram.pdf}{Requirements Meta-Model}{requirements_model_diagram}
+% A \textubuntu{Requirement} also contains an optional \textubuntu{FeatureQualifier}, this is a reference to the variability model's \texttt{Feature} and is used to indicate that a specific \textubuntu{Requirement} is only in effect when the referenced feature is selected. For example, if a variant is selected which is known to consume a lot of power, a requirement limiting the overall power consumption of the system can be activated. By having that requirement in effect, the self-adaptive system can consider it in its operation, and perform adaptations that ensure not too much power is consumed while that variant is selected.
+
+
+\begin{table}[!ht]
+\caption{Competency questions supported by the Requirement Model}
+\label{tr:tab:req_competency}
+\centering
+\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Competency question} & \textbf{Requires} \\
+\midrule
+Req1   &  \reqone                           &  Var2 \\
+Req2   &  \reqtwo                              & Con1, Req1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% To enable the use of RELAX requirements in the proposed approach, this work introduces a conceptual data model that represents RELAX requirements and supports runtime reasoning, and a DSL for specifying RELAX requirements. It also defines an automatic transformation between the DSL and the conceptual model and a method for evaluating requirements at runtime. RELAX was designed specifically for self-adaptive systems to account for uncertainty in system behavior and operating context by explicitly encoding uncertainties within the requirements. As a result, requirements yield a fulfillment degree rather than a crisp outcome that is either satisfied or violated. This fuzzy fulfillment enables the system to reason about the trade-offs between requirements and to prioritize certain requirements in specific contexts, for example, in emergency situations critical requirements are favored over non-critical ones.
+
+% For Req1, as covered in \ref{tr:subsubsec:requirementsmodel}, it is possible to reference a feature from the variation point in specifying a requirement. This describes a situation where requirements are only relevant to certain configurations of the system \eg requiring less power be used when a certain component is active. Therefore, the knowledge base makes use of the current configuration of the variability model (Var2) to determine which requirements are in effect.
+
+
+In \Cref{tr:tab:req_competency} we cover the two competency questions the requirement model answers at runtime.
+For Req1, it is as simple as being aware of the current configuration, something which is provided by Var2. Those \textubuntu{Requirement} instances with a \textubuntu{FeatureQualifier} are only considered when the referenced variant feature is selected.
+
+
+Answering Req2 requires evaluating the RELAX expressions of each \textubuntu{Requirement}. As mentioned RELAX expressions are formalized in FBTL. FBTL provides the temporal operators $U$~(until) and $X$~(delay), and defines the path operators $F$ (eventually) and $G$ (always) from them. FBTL also provides the path quantifiers $A$ (for all fullpaths) and $E$ (for at least one fullpath). Each RELAX expression has the form $A\,\pi$, where $\pi$ is a path formula headed by one of $U$, $X$, $F$, or $G$. Consequently, exact evaluation under FBTL semantics requires reasoning over the robot-mission state space to account for all fullpaths, which this work does not incorporate (\eg an MDP as in~\cite{CAMARASoftwareArchitectureTask2020}). This work makes use of \emph{runtime evaluation} via time-degeneration, which yields a satisfaction degree point-wise from the current context.
+
+\begin{relaxbox}{Velocity Requirement}\label{tr:req:velocity}
+The robot \textbf{SHALL} bring its velocity \textbf{AS CLOSE AS POSSIBLE TO} \textbf{0.18 m/s} when objects are too close.
+
+\vspace{4pt}
+\textbf{Grammar expression:}\\
+\hspace*{\mathindent}\texttt{SHALL((NOT object\_close) OR (AS CLOSE AS POSSIBLE TO 0.18 current\_velocity))}
+
+\vspace{4pt}
+\textbf{Formal RELAX expression:}\\
+\hspace*{\mathindent}$AG\big( (\neg objectClose) \vee F\big( (\Delta(p) - 0.18) \in S \big) \big)$
+
+\textbf{Definitions:}
+\begin{itemize}[nosep, leftmargin=\mathindent]
+  \item $p$: ``the robot maintains its velocity''
+  \item $\Delta(p)$: the robot's current velocity in m/s
+  \item $objectClose$: ``there are objects too close'' (Boolean proposition, true when an object is within the first 10\% of the LiDAR range)
+  \item $S$: unimodal fuzzy set over $\Delta(p)-0.18$ with membership $\mu_S(0)=1$ and decreasing continuously around $0$
+\end{itemize}
+% \end{tcolorbox}
+\end{relaxbox}
+
+Time-degeneration applies a syntactic rewrite to an original FBTL formula $\phi$, yielding a degenerated formula $\hat{\phi}$. The rewrite drops the leading path quantifier and interprets temporal operators instantaneously: $A\,\pi \mapsto \pi$, $G\,\phi \mapsto \phi$, and $F\,\phi \mapsto \phi$. Applied to the RELAX expressions, this discards $G$ from the formulas produced for \emph{SHALL $\phi$} and \emph{MAY $\phi_1$ OR MAY $\phi_2$}, and discards $F$ from the formulas produced for \emph{AS CLOSE AS POSSIBLE TO $q$ $\phi$}, \emph{AS MANY AS POSSIBLE $\phi$}, and \emph{AS FEW AS POSSIBLE $\phi$}. The expression \emph{EVENTUALLY $\phi$} is not covered by this rewrite: its satisfaction depends on whether $\phi$ holds at some future time instant, which the current context alone does not determine. This work therefore does not implement the \emph{EVENTUALLY $\phi$} operator. For the remaining expressions, let $u_t(\hat{\phi})\in[0,1]$ denote the satisfaction degree of the degenerated formula $\hat{\phi}$ evaluated at time instant $t$, where $0$ denotes complete violation and $1$ denotes full satisfaction. Crisp propositions are a special case with $u_t(\hat{\phi})\in\{0,1\}$. For compound degenerated formulas, negation, conjunction, and disjunction are evaluated as $u_t(\neg\hat{\phi})=1-u_t(\hat{\phi})$, $u_t(\hat{\phi}\wedge\hat{\psi})=\min(u_t(\hat{\phi}),u_t(\hat{\psi}))$, and $u_t(\hat{\phi}\vee\hat{\psi})=\max(u_t(\hat{\phi}),u_t(\hat{\psi}))$. For \Cref{tr:req:velocity}, the original FBTL formula is $AG\bigl((\neg objectClose) \vee F\bigl((\Delta(p)-0.18)\in S\bigr)\bigr)$. Time-degeneration drops $A$ and $G$ from the outer scope and $F$ from the inner scope, yielding $\hat{\phi} = (\neg objectClose) \vee ((\Delta(p)-0.18)\in S)$. The runtime satisfaction degree is therefore $u_t(\hat{\phi}) = \max\bigl(1 - u_t(objectClose),\; u_t((\Delta(p)-0.18)\in S)\bigr)$.
+
+\subsection*{Tactic}
+\label{tr:subsec:tacticsmodel}
+The tactic meta-model (\Cref{tr:fig:tactics_model_diagram}) allows one to describe sets of \textubuntu{Tactic}s, which dictate how the system should be adapted at runtime \ie the adaptation policy. These tactics consist of two main parts: a \textubuntu{Guard}, and a \textubuntu{TacticAction}. The \textubuntu{Guard} entails under which conditions the \textubuntu{TacticAction} is performed. The \textubuntu{TacticAction} is always a modification of the configuration, a selection (\textubuntu{SelectVariant}) or deselection (\textubuntu{DeselectVariant}) of a variant from the variability model. The architectural changes resulting from the selection or deselection are resolved through any \textubuntu{Resolution} defined for the same variant referenced in the \textubuntu{variant} field of \textubuntu{Selection}. A \textubuntu{Tactic} can be either reactive or proactive, depending on its guard. Since the \textubuntu{Guard} through its \textubuntu{ContextGuard} involves context variables, whether a context variable encodes a condition on a reflection of the past state of the system or prediction of the future state is up to the user. For example, a reactive \textubuntu{ContextGuard} could be `nearest obstacle $<$ 0.1' indicating a \textubuntu{TacticAction} should only be executed when the nearest obstacle is closer than 0.1 meters away.  A \textubuntu{Tactic} can also be used for self-healing, based on a quality requirement. The \textubuntu{requirement} field of \textubuntu{Tactic} optionally references a \textubuntu{Requirement} instance from the requirement model, when this is the case the violation of that requirement triggers the consideration of that \textubuntu{Tactic}. This takes precedence over the guards \ie a user can still specify guards for that \textubuntu{Tactic}, but they are only evaluated should the requirement be violated. This allows specifying multiple tactics for a single requirement violation.
+The \textubuntu{FeatureGuard} on the other hand can limit the execution of a \textubuntu{TacticAction} to certain variants being selected or not being selected. For example, a \textubuntu{TacticAction} which results in some variant A being selected can be guarded by variant A not already being selected.
+
+\begin{table}[!ht]
+\caption{Competency questions supported by the Tactic Model.}
+\label{tr:tab:tac_competency}
+\centering
+\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Competency question} & \textbf{Requires} \\
+\midrule
+Tac1   & \tacone & Con1, Req2, Res1, Res2, Var2 \\
+Tac1.1 & \hspace{1.5em}\textit{Which tactics are valid?}                                         & \\
+Tac1.2 & \hspace{1.5em}\textit{Which tactics are applicable to a managed functionality?}  & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\Cref{tr:tab:tac_competency} outlines the competency question for the tactic model and its two sub-questions. The most basic \textubuntu{Tactic} applies \textit{globally}, meaning when it is valid (Tac1.1)this alwyas lead to to an adaptation by the self-adaptive system. They are global in that they are not contingent on any local scope \ie other system conditions. It is possible to scope a \textubuntu{Tactic} to a specific ROS~2 action interface of a component through the \textubuntu{ActionTactics} subclass. ROS~2 actions are typically long-running processes through which components provide their functionality. ROS~2 actions are the interfaces of a managed functionality. The \textubuntu{action} field of an \textubuntu{ActionTactics} indicates that the contained \textubuntu{PureTactic}s should only be considered while that action is being performed. When this is the case they are considered \textit{applicable}. For example, a navigation functionality has a corresponding \texttt{NavigateToPose} interface to use it, and tactics labeled with \texttt{NavigateToPose} are applicable and therefore checked for validity while this action is ongoing (Tac1).
+\svgfigure{tactical_retreat/figures/tac_class_diagram_compact.pdf}{Tactic Meta-Model}{tactics_model_diagram}
+
+
+
+Before selecting a \textubuntu{Tactic}, the managing system evaluates its \textubuntu{Guard} under the current runtime knowledge. Invalidity is derived under three conditions: the \textubuntu{ContextGuard} does not hold, the \textubuntu{FeatureGuard} does not hold or the resolution of its feature selection and deselections is infeasible~(Res2). The \textubuntu{ContextGuard} defines one or more inequalities over the current value of a context variable~(Con1), which when evaluated to true mean it holds. Similarly, the \textubuntu{FeatureGuard} allows boolean propositions as to whether a specific \textubuntu{Feature} is selected or not. The feasibility stems from the action rather than the guard of the \textubuntu{Tactic}, with the resolution model indicating whether or not each selection or deselection within an action is currently feasible.

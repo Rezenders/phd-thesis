@@ -1,0 +1,170 @@
+%! TEX root = ../main_els_sc.tex
+To address RQ2 ``How can the use of runtime models be leveraged to improve adaptation policies at runtime?", we propose using case-based reasoning.
+The reason for improving adaptation policies is the situation where a requirement is violated without any \textit{effective} tactic defined for it. This could mean that (i) there was never any tactic defined for it, (ii) none of the tactics defined are valid or applicable~(see Tac1), or (iii) a valid and applicable tactic is applied, but that did not lead to the requirement becoming satisfied. 
+As mentioned in \Cref{tr:sec:tr_background}, self-adaptive systems are often described as a MAPE-K feedback loop. 
+In these situations, we employ case-based reasoning using the knowledge base. Traditionally, case-based reasoning tries to reuse existing `cases' and solutions for these cases to solve new problems \cite{kolodner1992introduction}. In the context of this paper, we consider the existing set of tactics defined in the tactics model as the case base. A requirement without an effective tactic available is a new problem that we hope to solve using our case base. To reason over the case base, it needs to be determined which previous case (existing tactic) is most similar to the current problem. 
+
+\newcommand{\append}{\mathbin{\frown}}   % or \mathbin{+\!\!+}
+\newcommand{\emptyseq}{\langle\rangle}
+
+
+\begin{algorithm*}
+    \caption{Case Search}\label{tr:alg:case_search}
+    \begin{algorithmic}[1]
+
+        \Procedure{TacticDist}{$t, cntxt_{curr}, conf_{curr}$}
+            \State $contextDistance \gets \sum_{c_t \in t.contextGuard} \Call{DistanceToCurrentContext}{cntxt_{curr}, c_t}$
+            \State $guardSelections \gets \Call{GetSelections}{t.featureGuard}$
+            \State $configurationDistance \gets \Call{ConfigurationChanges}{conf_{curr}, guardSelections}$
+            \State \Return $contextDistance + configurationDistance$
+        \EndProcedure
+        \Statex
+
+        \Procedure{ClosestTactics}{$r_{vio}, cntxt_{curr}, conf_{curr}$}
+            \State $T_{fin} \gets \emptyseq$
+            \State $T_{vr} \gets \Call{GetTactics}{r_{vio}}$
+            \State $T_{val} \gets \Call{DetermineValidity}{T_{vr}}$
+            \State $T_{fin} \gets T_{fin} \append T_{val}$ \Comment{append $T_{val}$ to $T_{fin}$}
+            \State $T_{iv} \gets T_{vr} \setminus T_{val}$
+            \If{$T_{iv} \neq \emptyseq$}
+                \State $T_c \gets \Call{SortBy}{T_{iv}, \textsc{TacticDist}}$
+                \State $T_{fin} \gets T_{fin} \append T_c$ 
+            \EndIf
+            \State $R_t \gets \Call{GetRequirementsWithTactics}{}$
+            \State $R_c \gets \Call{SortBy}{R_t, \textsc{ReqSimilarity}(r_{vio})}$
+            \ForAll{$r_{closest} \in R_c$}
+                \State $T_c \gets \Call{SortBy}{\protect\Call{GetTactics}{r_{closest}}, \textsc{TacticDist}}$
+                \State $T_{fin} \gets T_{fin} \append (T_c \setminus T_{fin})$
+            \EndFor
+            \State $T_{gc} \gets \Call{SortBy}{\protect\Call{GetTacticsWithoutRequirement}{}, \textsc{TacticDist}}$
+            \State $T_{fin} \gets T_{fin} \append (T_{gc} \setminus T_{fin})$
+            \State \Return $T_{fin}$
+        \EndProcedure
+        \Statex
+
+        \Procedure{CaseSearch}{$r_{violated}, cntxt_{curr}, conf_{curr}$}
+            \State $T_{closest} \gets \Call{ClosestTactics}{r_{violated}, cntxt_{curr}, conf_{curr}}$
+            \ForAll{$t_{closest} \in T_{closest}$}
+                \If{$\neg\, \Call{IsViolated}{r_{violated}}$}
+                    \State \Return
+                \EndIf
+                \State \Call{ApplyTactic}{$t_{closest}$}
+            \EndFor
+        \EndProcedure
+
+    \end{algorithmic}
+\end{algorithm*}
+
+The reasoning process for determining the most similar existing case is provided in \Cref{tr:alg:case_search}. The algorithm essentially defines an ordering over the tactics in the tactic model in response to a violated requirement, in the following order of priority (i) valid tactics for the violated requirement (as a non-CBR approach would) (ii) tactics for the violated requirement which are not valid, (iii) tactics of the most similar requirement, and (iv) tactics that are not associated with any requirement. The ranking compiles these into an ordered sequence $T_{fin}$, and these are tried one by one until the requirement is no longer violated. The algorithm requires the knowledge base to answer a few new competency questions. These questions are provided in \Cref{tr:tab:cbr_competency_questions} and are explained in the remainder of this section.
+
+% Since the problem consists of a requirement being violated, we can look at which other requirements that have tactics defined for them are most similar to the one violated. The obvious first suspect is the requirement itself, if a tactic rule is invalid or not applicable due to its prerequisites, we can determine which prerequisite is closest to being met.  When we consider other requirements than the one violated, we also score them by the similarity between requirements as established in Req3. What this results in is a search which orders the remaining tactics. The case-based reasoner then tries each tactic until one causes the requirement to become satisfied. 
+
+% In \Cref{tr:tab:cbr_competency_questions} there is an overview of the competency questions we propose for case-based reasoning. In the remainder of this section we provide a detailed explanation of each of them on a model-by-model basis.
+
+% Deciding when and how the system should adapt requires answering, at runtime, questions such as: how the system is currently configured, which tactic rules are applicable under the current context and what the current satisfaction of each requirement is. These competency questions cannot be answered by inspecting any single runtime model (instantiation of meta-model) in isolation. They require coordinated inference across the architecture, variability, resolution, context, requirement, and tactic models simultaneously. 
+% TypeDB~\cite{dorn2023type} is used to store and query the resulting PERA instances, as it provides the reasoner introduced in \Cref{tr:sec:background} and natively supports PERA-structured data. 
+% An automatic model transformation converts each DSL specification into its corresponding PERA instance at deployment time, removing the need for users to author PERA models directly. This decision also separates the two main contributions of this article: meta-models for adaptation logic specification and automated reasoning over specific runtime models. The remainder of this section focuses on the inference processes that answer the competency questions each model supports. \Cref{tr:tab:competency_questions} lists the full set of competency questions supported by each model.
+
+% This work describes the inference rules as Horn clauses in Datalog form \texttt{Head :- Body}. % chktex 26
+% \texttt{Head} holds whenever all literals in \texttt{Body} are satisfied. The formalism omits function symbols. Terms contain only constants and variables. \texttt{not} denotes negation-as-failure under a closed-world assumption, i.e., a negated atom \texttt{not~P} holds whenever \texttt{P} cannot be derived from the current knowledge base.
+
+% \textbf{These are things that depend on the runtime state of the system, it is what makes the model a runtime model or models@run.time}
+
+\begin{table}[!ht]
+\caption{Competency questions needed for Case-based Reasoning}
+\label{tr:tab:cbr_competency_questions}
+\centering
+\begin{tabularx}{\linewidth}{@{}lX>{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Competency question} & \textbf{Requires} \\
+% \midrule
+% Arc4  & \hspace{1.5em}\textit{Which components are functionally dependent on a given component?}                      & \\
+% Arc4.1  & \hspace{1.5em}\textit{What is the transitive closure of the functional dependency relation?}      & \\
+% Arc4.2  & \hspace{1.5em}\textit{What is the distance from one component to a given functionally dependent component?}      & \\
+% \midrule
+% Con4   & \confour          & Con3, Arc4 \\
+\midrule
+Req3   &  \reqthree                                   &  \\ 
+Req3.1   & \hspace{1.5em}\textit{Which requirements pertain to the same quality attribute?} & \\
+Req3.2   & \hspace{1.5em}\textit{Which requirement expressions contain the same expression as another?} & \\
+Req3.3   & \hspace{1.5em}\textit{Which requirement expressions contain similar context variables?} & \\
+\midrule
+Tac2 & \tactwo & Req3 \\
+Tac2.1 & \hspace{1.5em}\textit{How close to validity is a context guard?}  & Con1 \\
+Tac2.2 & \hspace{1.5em}\textit{How close to validity is a feature guard?}  & Var3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsubsection*{Requirements}
+\label{tr:subsubsec:requirementsKB}
+
+
+Each requirement is specified with an associated quality attribute, allowing requirements pertaining to the same quality attribute to be identified through a simple equality comparison. Consequently, two safety requirements are considered more similar than two requirements associated with different quality attributes. 
+
+The FBTL formulation of each requirement is represented by an \textubuntu{Expression} in the requirement model. Requirements with identical expressions are considered equivalent. Beyond exact equivalence, requirements can also exhibit structural similarities through shared subexpressions. For instance, a \textubuntu{CompoundExpression} consists of multiple expressions, where the \textubuntu{leftExpression} of an \textubuntu{And} expression may be identical to the \textubuntu{leftExpression} of an \textubuntu{Or} expression in another requirement. Another source of similarity is the context variables referenced by certain expression types, such as \textubuntu{AsCloseLit}. Comparing these variables can reveal similarities even when the requirements' expressions differ. These different sources of similarity are combined into the score defined in \Cref{tr:eq:reqsimilarity}.
+
+% Furthermore, certain expressions, such as \textubuntu{AsCloseLit}, are composed of context variables. We can reuse Con4 to compare the similarity of context variables across two disequal expressions. These factors are combined into a similarity score, as defined in \Cref{tr:eq:reqsimilarity}.
+% We show how we quantify this as a similarity score in \Cref{tr:eq:reqsimilarity}.
+
+% \gustavo{IMO, the current formulation of the similarity metric has some problems that reviewers might complain. Specially the part comparing how many equal expressions are present in 2 distinct requirements ``the number of expressions that are the same between the two requirements''. Imagine a requirement with AND(A,B) and another with OR(A,B), they could mean completely different things. I was working on examples but I have to stop for now, I will explain better what I mean later. In the meantime check drafts/similarity\_score.tex . I didnt have time to read, but quickly browsing for papers about similarity between logical expressions I found these ones, maybe we should read them and try to reuse something.}
+%https://cristianvasile.com/article/metrics-signal-temporal-logic-formulae .  https://link.springer.com/chapter/10.1007/978-3-031-21203-1_22    .  https://epubs.siam.org/doi/abs/10.1137/0218082 . https://aclanthology.org/2026.naloma-1.9/}
+
+%Two identical scores for diff quality attributes should favor the matching QA for some margin
+\begin{equation}
+\label{tr:eq:reqsimilarity}
+\begin{aligned}
+S(r_1,r_2) = \frac{1}{3} \mathbbm{I}\{(r_1.qa = r_2.qa)\}  + 
+\frac{1}{3} \frac{|r_1.e \cap r_2.e|}{|r_1.e \cup r_2.e|} + 
+\frac{1}{3} \frac{|r_1.e_c \cap r_2.e_c|}{|r_1.e_c \cup r_2.e_c|} 
+% + 
+% \\ \frac{1}{\left|r_1.e_c \setminus r_2.e_c\right|}
+% \sum_{e_i \in r_1.e_c \setminus r_2.e_c}
+% \left(
+% \frac{1}{\left|r_2.e_c\right|}
+% \sum_{e_j \in r_2.e_c} S(e_i.c, e_j.c)
+% \right)
+\end{aligned}
+\end{equation}
+% \[r_i.e_c = \{e \in r_i.e \mid e.c \text{ exists}\}\]
+\[
+r_i.e_c = \{e.c \mid e \in r_i.e \land e.c \text{ exists}\}
+\]
+
+The similarity score consists of a linear combination of whether the requirements have the same quality attribute ($r.qa$), the number of expressions that are the same between the two requirements, and the number of context variables shared between the two requirements. The number of shared expressions and context variables are normalized by the total number of distinct expressions and context variables, respectively, to avoid favoring requirements with a greater number of expressions or context variables. When neither requirement contains expressions or context variables, the corresponding similarity expression is defined as zero. Each term of the linear combination is equally weighted at $\frac{1}{3}$ the weights can be adjusted to increase the influence of each term on the similarity score, provided they sum to $1$.
+% the distance between each context variable of an expression -- should an expression have a context variable, this is averaged so as to not bias requirements with more context variables than others.
+
+As an example, consider the Safety requirement previously defined in \Cref{tr:req:velocity}, ``SHALL((NOT object\_close) OR
+ AS CLOSE AS POSSIBLE TO 0.18 current\_velocity)", and a second requirement associated with Performance Efficiency ``SHALL(
+ AS CLOSE AS POSSIBLE TO 0.26 current\_velocity)''. Since the requirements have different quality attributes, $\mathbbm{I}\{(r_1.qa = r_2.qa)\}$ evaluates to $0$. The intersection of their expression sets is $\emptyset$ as the target values in ``AS CLOSE AS POSSIBLE'' do not match. However, their context variables sets share $\{\text{current\_velocity}\}$, resulting in a similarity of $\frac{1}{2}$, as there are two total context variables. Consequently, the final similarity score between these requirements is $\frac{1}{6}$ when accounting for the $\frac{1}{3}$ weighting.
+ We acknowledge that the similarity metric for requirements is crude. The metric prioritizes precision over recall to ensure that the requirements positively classified as similar are true positives. This allows room for false negatives, such as two expressions which only differ slightly \eg a small difference in a defined threshold value. Given requirement similarity is used to define an ordering (other requirements will still be considered if necessary eventually), we consider this an acceptable compromise. 
+%     \caption{Applicable tactic rules discovery algorithm}\label{tr:alg:applicable_tactic}
+%     \begin{algorithmic}[1] % The number tells where the line numbering should start
+%         \Procedure{ApplicableTacticRules}{$ActionName, ResModel, ROSsystem$}
+%             \State $Nodes \gets \Call{GetEfferentNode}{ActionName}$
+%             \If{$Nodes = \emptyset$} \State \Return $\emptyset$ \EndIf
+
+%             \State $Nodes^\prime \gets \Call{GetConnectedNodes}{Nodes}$
+%             \If{$Nodes^\prime = \emptyset$} \State \Return $\emptyset$ \EndIf
+
+%             \State $TacticRules \gets \Call{GetTacticRules}{ResModel, ROSsystem}$
+%             \State $ApplTacticRules \gets \emptyset$
+%             \ForAll{$tr \in TacticRules$}
+%                 \ForAll{$n \in Nodes^\prime$}
+%                   \If{$\Call{TacticRuleAffectsNode}{tr, n}$}
+%                     \State $ApplTacticRules \gets ApplTacticRules \cup \{tr\}$
+%                     \State \textbf{break}
+%                   \EndIf
+%                 \EndFor
+%             \EndFor
+%         \State \Return $ApplTacticRules$
+%         \EndProcedure
+%     \end{algorithmic}
+% \end{algorithm*}
+
+\subsubsection*{Tactic}
+\label{tr:subsubsec:tacticKB}
+The answer to Tac2 is evaluated by seeing whether a violated requirement is no longer violated after applying a similar tactic. A positive evaluation leads to the experience being recorded in the knowledge base as a new tactic, a negative evaluation leads to trying the next most similar tactic. We can define a threshold of similarity under which the case-based reasoning would augment an existing similar tactic's action rather than pick an even more dissimilar tactic. There is also a point at which the system should simply gracefully decline, rather than keep trying dissimilar tactics. 
+For a context guard (Tac2.1), we can use the Euclidean distance between the current values of each context variable~(Con1) to the thresholds of the guard. For a context guard consisting of a conjunction of threshold conditions, we consider the sum of individual distances, whereas for a disjunction, we consider their minimum distance. For example, a context guard which states `nearest\_object <= $0.5$', with the current value of nearest\_object being $0.70$, has a distance of $0.2$. Non-numerical context variables are treated as a boolean either $1.0$, or $0.0$ distance depending on equality.
+For a feature guard, we can use the cardinality of the set resulting from Var3, treating the feature guard of an invalid tactic as the requested selections and deselections. For example, a feature guard could say `Feature X must be selected', and this would be proposed in a query for Var3 as the change to a new configuration. The number of changes required to reach that new configuration \eg deselect the alternative to X, select the feature required by X, is the distance from validity for the feature guard.

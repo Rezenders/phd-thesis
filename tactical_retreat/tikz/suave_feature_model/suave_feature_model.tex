@@ -1,0 +1,30 @@
+\begin{forest}
+  featureDiagram
+  [PipelineInspection, concrete
+      [PipelineSearch, optional, concrete, 
+        calign=child,
+        calign primary child=2
+        [LowAltitude, concrete, alternative]
+        [MediumAltitude, concrete]
+        [HighAltitude, concrete]
+      ]
+    [RecoverMotion, concrete, optional]
+  ]
+  \matrix [
+    overlay, % <-- do not include legend in the bounding box
+    draw=drawColor,
+    anchor=north west,
+    scale=0.55,
+    transform shape,
+    row sep=-2pt
+  ] at ([xshift=1mm]current bounding box.north east) {
+    \node [label=center:\underline{Legend:}] {}; \\
+    \node [concrete,label=right:Feature] {}; \\
+    \node [optional,label=right:Optional] {}; \\
+      \draw[drawColor] (0.1,0) -- +(-0.2,-0.4);
+      \draw[drawColor] (0.1,0) -- +(0.2,-0.4);
+      \draw[drawColor] (0,-0.2) arc (240:300:0.2);
+    \node [alternative,label=right:Alternative Group] {}; \\
+  };
+  \matrix [below=1mm of current bounding box] {\node{};\\};
+\end{forest}
