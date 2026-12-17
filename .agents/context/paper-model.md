@@ -58,13 +58,13 @@ chktex -q dissertation.tex                              # optional lint, no base
 | 2 | `suave/suave.tex` | `suave` | SUAVE exemplar paper | thesis copy (paper published) |
 | 3 | `rosa/rosa.tex` | `rosa` | ROSA paper | thesis copy (paper accepted) |
 | 4 | `pddl/pddl.tex` + `pddl/sections/*.tex` | `pddl` | PLANTA paper and its electronic supplement | paper repo (generated) |
-| 5 | `cognitive_architecture/cognitive_architecture.tex` | `rosa_eval` | Tactical Retreat paper (thesis file is an outline; paper complete, not yet imported) | paper repo (not yet synced) |
+| 5 | `tactical_retreat/tactical_retreat.tex` | `rosa_eval` | Tactical Retreat paper (imported 2026-12-17) | paper repo |
 | 6 | `conclusion/conclusion.tex` | `conclusion` | Conclusion and future work | thesis |
 | back | `cv/cv.tex`, `publications/publications.tex` | | CV and publication list | thesis |
 | sep. | `propositions.tex` | | TU Delft propositions | thesis |
 
-Directory names `pddl/` and `cognitive_architecture/` and the label `rosa_eval`
-are historical. They hold PLANTA and Tactical Retreat respectively.
+The directory name `pddl/` and the label `rosa_eval` are historical. They belong
+to PLANTA and Tactical Retreat respectively.
 
 ## Paper Chapters: Source of Truth and Sync
 
@@ -88,13 +88,13 @@ paper. Edits to scientific content belong in the paper source, not the chapter.
 - `pddl/pddl.tex` holds the chapter title, abstract, footnote and `\input` list.
 - Paper paths in `chapters/planta/` are already rewritten to thesis paths.
 
-### Tactical Retreat (`cognitive_architecture/`)
+### Tactical Retreat (`tactical_retreat/`)
 
 - Paper repo: `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/` (entry `main_els_sc.tex`).
 - PDF: `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/build/tactical_retreat.pdf`.
-- The paper is complete (methodology and results final, author 2026-12-14). The
-  thesis chapter is still an outline because the paper has not been imported yet.
-  No sync mechanism exists yet. Read the paper for anything about this chapter.
+- The paper is complete (methodology and results final, author 2026-12-14) and was
+  imported into `tactical_retreat/tactical_retreat.tex` on 2026-12-17. No sync
+  mechanism exists.
 - All paper results use the procedural Xtext/EMF knowledge base. TypeDB was removed
   from the paper.
 
@@ -102,20 +102,53 @@ paper. Edits to scientific content belong in the paper source, not the chapter.
 
 - Chapter text lives in the thesis. The papers are published/accepted, so the
   thesis copy is authoritative. No paper repo is configured.
-- The implementation repos below are reference only for these two chapters: the
-  code has changed since publication, so the published text wins (author decision
-  2026-11-06). `rosa_3_ws` is a later TypeDB 3 migration.
+- The published text wins over the code (author decision 2026-11-06). The code in
+  `code_used_in_the_chapters/` is context (see Implementation References).
 - SUAVE depends on `\qa` from the generated `pddl/config/preamble.tex` (F-016).
 
 ## Implementation References
 
-Read-only ground truth when manuscript claims depend on implementation. Do not
-propose code changes during thesis tasks.
+Code for every chapter is in `code_used_in_the_chapters/` (author, 2026-12-17).
+Treat each copy as the version used in its chapter. The technical chapters are
+final, so the code is context for agents: use it to check or explain how an
+approach works, especially in framing chapters (introduction, conclusion). If
+code and chapter text disagree, report it; never edit a chapter to match code.
 
-| What to verify | Where to look |
-|---|---|
-| SUAVE exemplar | `~/ros_workspaces/suave_rebetmc_ws/src/suave/` |
-| ROSA | `~/ros_workspaces/suave_rebetmc_ws/src/{rosa,suave_rosa,ros_typedb}/` (reference only; `~/ros_workspaces/rosa_3_ws/` is a later TypeDB 3 migration) |
-| PLANTA | `~/ros_workspaces/planta_ws/src/{suave_planta,navigation_planta,owl_to_pddl,pddl_tomasys,plansys2}/` |
-| Tactical Retreat | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/` (paper results: `xtext_tactical_retreat_interface.py`; TypeDB files are historical) |
-| Thesis experiment data | `data/` (`*_experiment.csv`, `preprocess_data.py`) |
+- Read-only. Do not edit the code or propose code changes during thesis tasks.
+- Each repo is a full git clone (`.git` inside), so `git -C <repo> log` works.
+- The folder is in `.gitignore` (kept out of git and Overleaf). `.rgignore`
+  re-includes it, so `rg` and Grep/Glob from the root search it (`.class`/`.jar`
+  excluded). For thesis-only searches add `-g '!code_used_in_the_chapters'`.
+- `AGENTS.md`, `CLAUDE.md`, `.claude/` and `.agents/` inside the repos are
+  instructions for working on that code. They do not apply to thesis tasks.
+- Fallback: the original workspaces under `~/ros_workspaces/` (paths in the
+  chapter READMEs) hold the same repos, plus `rosa_3_ws` (later TypeDB 3 migration,
+  postdates the ROSA paper) and the paper Overleaf repos.
+
+All paths below are relative to `code_used_in_the_chapters/`.
+
+| Chapter | Repo | What it holds |
+|---|---|---|
+| SUAVE | `suave/suave` | The exemplar (kas-lab/suave): managed subsystem, monitors, mission, experiment runner |
+| SUAVE | `suave/bluerov2_ignition` | BlueROV2 Gazebo model |
+| Metacontrol (SUAVE baseline; ROSA, PLANTA comparisons; conclusion) | `metacontrol/mc_mros_reasoner` | MROS reasoner: OWL KB, SWRL rules, Pellet call each cycle (`mros2_reasoner/mros2_reasoner/reasoner.py`) |
+| Metacontrol | `metacontrol/mc_mdl_tomasys` | TOMASys meta-model in OWL |
+| Metacontrol | `metacontrol/mros_ontology` | MROS ontologies |
+| ROSA | `rosa/rosa` | ROSA framework (kas-lab/rosa): `rosa_kb` (TypeQL schema, rules, KB node), `rosa_monitor`, `rosa_plan` (configuration planner), `rosa_execute`, `rosa_task_planner_interfaces` (BT/PDDL) |
+| ROSA | `rosa/ros_typedb` | ROS 2 / TypeDB bridge |
+| ROSA | `rosa/suave_rosa` | ROSA applied to SUAVE (experiment setup) |
+| PLANTA | `planta/owl_to_pddl` | OWL to PDDL translator (OWL TBox axioms to derived predicates) |
+| PLANTA | `planta/pddl_tomasys` | PDDL-TOMASys ontology |
+| PLANTA | `planta/plansys2` | PlanSys2 extended with derived predicates and existential preconditions |
+| PLANTA | `planta/downward_ros` | Fast Downward ROS 2 package and PlanSys2 plugin |
+| PLANTA | `planta/suave_planta` | PLANTA managing subsystem for SUAVE |
+| PLANTA | `planta/navigation_planta` | AGV navigation scalability experiments and Cámara et al. comparison |
+| Tactical Retreat | `tactical_retreat/tactical_retreat` | Knowledge base package `typedb_tactics` (kas-lab/typedb_tactics). Paper results: `typedb_tactics/xtext_tactical_retreat_interface.py`, `typedb_tactics/tactical_retreat_kb_xtext.py`. TypeDB schemas and `typedb_tactical_retreat_interface.py` are historical (engineering experience only) |
+| Tactical Retreat | `tactical_retreat/tactical_retreat_models` | Ecore meta-models and Xtext DSL projects |
+| Tactical Retreat | `tactical_retreat/adapt_x` | Xtext-based adaptation engine (jars) |
+| Tactical Retreat | `tactical_retreat/aal` | AAL-ROS2: centralized architectural adaptation of ROS 2 nodes |
+| Tactical Retreat | `tactical_retreat/rebet`, `rebet_monitors`, `rebet_frog` | ReBeT (BT nodes for reconfiguration), its monitors, Turtlebot application |
+| Tactical Retreat | `tactical_retreat/ros_monitors` | Generic ROS 2 monitoring nodes |
+| Tactical Retreat | `tactical_retreat/suave_rebetmc` | Tactical Retreat applied to SUAVE |
+| Tactical Retreat | `tactical_retreat/sas_module_paper_replication` | Replication package: data and plots |
+| Thesis experiment data | `data/` (thesis repo) | `*_experiment.csv`, `preprocess_data.py` |

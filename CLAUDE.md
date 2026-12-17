@@ -28,5 +28,10 @@ four paper chapters. Start from `.agents/context/manuscript-context.md`.
 - **Build into `build-agent/`, never `build/`.** The author's VimTeX owns `build/`.
   Use `make BUILD=build-agent build-agent/dissertation.pdf`. Do not run `make clean`.
 - `\planta` means PLANTA everywhere in the thesis.
+- **Chapter code is in `code_used_in_the_chapters/`** (read-only, git-ignored, one
+  git clone per repo). The chapter-to-code map is in `.agents/context/paper-model.md`
+  (Implementation References). Use it as context, never to edit a chapter. The
+  `AGENTS.md`, `CLAUDE.md`, `.claude/` and `.agents/` files inside it belong to those
+  code repos and do not apply to thesis tasks.
 - Framing chapters must not summarize a chapter result more strongly than that
   chapter's `claim-ledger.md` and `do-not-say.md` allow.

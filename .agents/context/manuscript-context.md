@@ -25,7 +25,7 @@ Build configuration, chapter map, and source-of-truth rules are authoritative in
 | SUAVE | `suave/suave.tex` | `chapters/suave/` (bootstrapped 2026-11-06) | Published, SEAMS 2023 |
 | ROSA | `rosa/rosa.tex` | `chapters/rosa/` (bootstrapped 2026-11-06) | Accepted, Robotics Software Engineering Journal |
 | PLANTA | `pddl/pddl.tex` + generated `pddl/sections/` | `chapters/planta/` (ported from the paper repo) | Under review, ACM TAAS |
-| Tactical Retreat | `cognitive_architecture/cognitive_architecture.tex` | `chapters/tactical-retreat/` (ported from the paper repo) | Paper complete (results final), not yet imported; Elsevier journal |
+| Tactical Retreat | `tactical_retreat/tactical_retreat.tex` | `chapters/tactical-retreat/` (ported from the paper repo) | Paper complete, imported 2026-12-17; Elsevier journal |
 
 Thesis-level rules win over chapter-level rules for framing chapters. Inside a
 paper chapter, chapter-level claim boundaries and terminology win, because the
@@ -33,7 +33,8 @@ chapter must stay a faithful copy of the paper.
 
 ## Focused Context Files
 
-- `paper-model.md`: build commands, chapter map, sync and source-of-truth rules, implementation repositories.
+- `paper-model.md`: build commands, chapter map, sync and source-of-truth rules, and the
+  chapter-to-code map for `code_used_in_the_chapters/`.
 - `terminology.md`: terms and macros shared across chapters, macro namespace conflicts.
 - `contributions.md`: thesis research questions and how each chapter answers them.
 - `style-preferences.md`: thesis-wide author preferences.

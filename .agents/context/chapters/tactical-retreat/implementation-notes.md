@@ -1,7 +1,9 @@
 # Tactical Retreat implementation notes
 
-Excerpt of the paper repo's `.agents/context/paper-model.md` (2026-11-05), paths
-rewritten to absolute workspace paths. Updated 2026-12-14: the paper's results come
+Excerpt of the paper repo's `.agents/context/paper-model.md` (2026-11-05). Paths
+point to the thesis copy of the code (2026-12-17); the repo there is a git clone, so
+the TypeDB history (e.g. commit 6f310e0) can be read with `git -C`. Fallback:
+`~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/`. Updated 2026-12-14: the paper's results come
 from the procedural (Xtext/EMF) knowledge base, and TypeDB is no longer part of the paper.
 
 ## Implementation References
@@ -10,10 +12,10 @@ Use implementation files as read-only ground truth when manuscript claims depend
 
 | What to verify | Where to look |
 |---|---|
-| Runtime behavior of the knowledge base used for all paper results | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/typedb_tactics/xtext_tactical_retreat_interface.py` (Python over Xtext/EMF models via JPype), `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/typedb_tactics/tactical_retreat_kb_xtext.py` (ROS 2 node) |
-| Historical TypeDB knowledge base (not in the paper; engineering experience only) | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/schemas/`, `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/typedb_tactics/typedb_tactical_retreat_interface.py` |
-| Running example instances in the old TypeQL form | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/schemas/relaxed/relaxed_paper_example.tql` |
-| Design notes and module overview | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/README.md`, `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/docs/agent-notes.md` |
+| Runtime behavior of the knowledge base used for all paper results | `code_used_in_the_chapters/tactical_retreat/tactical_retreat/typedb_tactics/xtext_tactical_retreat_interface.py` (Python over Xtext/EMF models via JPype), `code_used_in_the_chapters/tactical_retreat/tactical_retreat/typedb_tactics/tactical_retreat_kb_xtext.py` (ROS 2 node) |
+| Historical TypeDB knowledge base (not in the paper; engineering experience only) | `code_used_in_the_chapters/tactical_retreat/tactical_retreat/schemas/`, `code_used_in_the_chapters/tactical_retreat/tactical_retreat/typedb_tactics/typedb_tactical_retreat_interface.py` |
+| Running example instances in the old TypeQL form | `code_used_in_the_chapters/tactical_retreat/tactical_retreat/schemas/relaxed/relaxed_paper_example.tql` |
+| Design notes and module overview | `code_used_in_the_chapters/tactical_retreat/tactical_retreat/README.md`, `code_used_in_the_chapters/tactical_retreat/tactical_retreat/docs/agent-notes.md` |
 
 ## High-Risk Interfaces
 

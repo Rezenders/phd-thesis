@@ -1,7 +1,7 @@
 # Tactical Retreat chapter context
 
-- Thesis chapter: `cognitive_architecture/cognitive_architecture.tex` (label `rosa_eval`).
-  The thesis file is still an outline because the paper has not been imported yet.
+- Thesis chapter: `tactical_retreat/tactical_retreat.tex` (label `rosa_eval`), imported
+  from the paper on 2026-12-17.
 - **Paper status (author, 2026-12-14): complete.** Methodology, evaluation and
   results are final. Treat the paper as the source of truth for what the chapter
   will contain. Do not ask the author to confirm Tactical Retreat content: read the
@@ -11,7 +11,10 @@
   (`\approachname` = Tactical Retreat), in preparation for an Elsevier journal.
 - Paper repo (source of truth): `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/`
   (entry `main_els_sc.tex`, job name `tactical_retreat`, sections in `sections/`).
-- Implementation: `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/`. See
+- Implementation: `code_used_in_the_chapters/tactical_retreat/` (map in
+  `../../paper-model.md`, Implementation References). The KB package `typedb_tactics`
+  is in `code_used_in_the_chapters/tactical_retreat/tactical_retreat/` (fallback:
+  `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/`). See
   `implementation-notes.md` for which files the paper's results come from.
 
 ## Knowledge base used in the paper (author, 2026-12-14)

@@ -8,3 +8,4 @@ build/
 dissertation.pdf
 build-agent/
 dissertation-diff*.tex
+code_used_in_the_chapters/

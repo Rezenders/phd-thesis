@@ -172,9 +172,31 @@ Check / confirm:
 
 Check / confirm:
 - [ ] MROS: how are function grounding statuses reset between cycles (procedurally in Python? new ontology?). Needed for the open-world/non-monotonic claim.
+    - In MROS facts are reset in python
 - [ ] MROS: does Pellet reclassify the whole ontology each cycle? Any timing data from SUAVE/ROSA comparisons?
+    - Pellet is executed as follows every cycle:
+    ```python
+    def perform_reasoning(self):
+        with self.ontology_lock:
+            with self.tomasys:
+                try:
+                    start_reasoning = datetime.now()
+                    sync_reasoner_pellet(
+                        infer_property_values=True,
+                        infer_data_property_values=True,
+                        debug=0
+                    )
+                    return datetime.now() - start_reasoning
+                except Exception as err:
+                    self.logger.error(
+                        "Error in perform_reasoning: {0}".format(err))
+                    return False
+
+    ```
 - [ ] ROSA: confirm the TypeDB version (2.x) and that rules are backward-chained at query time, with no materialization across transactions (TypeDB docs).
+    - ROSA uses typedb 2, although I have a vibe coded typedb 3 version that I never actually tested. So lets go for typedb 2
 - [ ] PLANTA: confirm derived predicates are re-evaluated per state, and the name of the selective re-evaluation algorithm in the supplement.
+    - Derived predicates are re-evaluated selectively as explained in the paper. Only when there is a change to a fact that could impact it. There is a derived predicate graph that maps the dependencies.
 
 ### P4 Taxonomy of reasoning problems
 

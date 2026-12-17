@@ -1,0 +1,6 @@
+# Let ripgrep (and Claude Code Grep/Glob) search the chapter code even though
+# .gitignore keeps it out of git and Overleaf. Nested repos keep their own .gitignore.
+# For thesis-only searches: rg -g '!code_used_in_the_chapters' ...
+!code_used_in_the_chapters/
+code_used_in_the_chapters/**/*.class
+code_used_in_the_chapters/**/*.jar

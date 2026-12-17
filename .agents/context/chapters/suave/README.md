@@ -5,10 +5,11 @@
   (artifact track), pp. 181--187. Cite key `suave`.
 - **Source of truth: the published chapter text.** No paper repo is configured.
   Author decision (2026-11-06).
-- Implementation (reference only, not ground truth for paper claims):
-  `~/ros_workspaces/suave_rebetmc_ws/src/suave/` (kas-lab/suave). It has evolved
-  since publication (v1.6.0, 2026-10). Never use the current code to "correct" a
-  claim in the published text; report divergences as findings instead.
+- Implementation (context, not ground truth for paper claims):
+  `code_used_in_the_chapters/suave/` (map in `../../paper-model.md`, Implementation
+  References). Metacontrol, the SUAVE baseline, is in `code_used_in_the_chapters/metacontrol/`.
+  Fallback: `~/ros_workspaces/suave_rebetmc_ws/src/suave/`. Never use the code to
+  "correct" a claim in the published text; report divergences as findings instead.
 
 ## Rules
 

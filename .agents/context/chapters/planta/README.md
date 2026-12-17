@@ -6,6 +6,9 @@
 - Paper repo (source of truth): `~/ros_workspaces/planta_ws/src/planta_paper_overleaf/`.
   Its own `.agents/context/` holds paper-only material not ported here
   (`reviewer-contracts.md`, `open-findings.md`, `paper-model.md`, `lint-baseline.json`).
+- Implementation (context): `code_used_in_the_chapters/planta/` (map in
+  `../../paper-model.md`, Implementation References). Fallback:
+  `~/ros_workspaces/planta_ws/src/`.
 
 ## Rules
 
