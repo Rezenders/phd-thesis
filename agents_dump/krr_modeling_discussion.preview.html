@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>krr_modeling_discussion</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+<h1
+id="plan-for-the-krr-discussion-note-at-conclusionconclusion.tex34">Plan
+for the KR&amp;R discussion (note at
+<code>conclusion/conclusion.tex:34</code>)</h1>
+<p><strong>What I checked first.</strong> The Tactical Retreat paper
+(both the PDF and the paper repository) leaves out the TypeDB story.
+TypeDB only shows up in related work, and the TypeDB background and
+inference-rule material is commented out. The evidence is in the git
+history of <code>typedb_tactics</code>:</p>
+<ul>
+<li><strong>2025-08 to 2026-03, rule-based KB with tuning.</strong> The
+commits include <code>⚡ changes to rules to improve performance</code>,
+<code>making latest non-inferred helped a lot, but it is still a bit slow</code>,
+<code>Runnning no longer inferred</code> and
+<code>optimizations to comparison rules</code> (+861 lines). There are
+also <code>benchmark.py</code> and <code>benchmark_queries.py</code>
+scripts.</li>
+<li><strong>2026-07 to 08, procedural replacement.</strong> The commits
+are <code>halfway done procedural alternative kb</code>,
+<code>eval2.1 sufficient xtext interface as alternative to typedb</code>
+and <code>states without rules</code>. The new KB is
+<code>xtext_tactical_retreat_interface.py</code>, Python code that works
+on the Xtext/EMF models through JPype.</li>
+</ul>
+<p>So the thesis is the only place this lesson will be written down. It
+isn’t a result from the paper, though. Frame it as engineering
+experience, which also keeps you within the thesis rule “do not describe
+Tactical Retreat results until the chapter contains them”.</p>
+<h2 id="proposed-structure-about-7-paragraphs-plus-2-tables">Proposed
+structure: about 7 paragraphs plus 2 tables</h2>
+<p>Put it in the Discussion section, under its own heading (for example
+“Knowledge representation and reasoning choices”). It would come before
+the optimal-vs-satisficing note, because the last paragraph leads into
+it.</p>
+<p><strong>P1. Framing: one question, four answers.</strong> - The
+thesis used four formalisms to represent adaptation knowledge: OWL/SWRL
+(Metacontrol), TypeQL (ROSA), PDDL with derived predicates (PLANTA) and
+Xtext/EMF DSLs (Tactical Retreat). - Each made a different choice about
+<em>what is modelled</em> and <em>where the reasoning runs</em>. - Main
+claim (it answers RQ1.1): reuse came from <strong>separating
+application-specific models from generic, application-independent
+reasoning</strong>, not from any one formalism. Tactical Retreat shows
+this: its reasoning is procedural, yet it is still generic, because the
+interpreter is written against the meta-models.</p>
+<p><strong>P2. Comparing the models.</strong> Back this with a table:
+formalism, world assumption, modelling primitives, modularity, who
+writes the models, design-time validation, how runtime updates work, and
+tooling cost. The prose only needs three contrasts: 1.
+<strong>Open-world vs closed-world.</strong> Self-adaptation keeps
+asking “is there no failure?” and “is the component unavailable?”. OWL’s
+open-world assumption fits these questions badly. TypeQL queries, PDDL
+and EMF objects are closed-world. 2. <strong>Granularity.</strong>
+TOMASys and ROSA use one integrated meta-model. PLANTA merges everything
+into a single PDDL domain. Tactical Retreat has six separate meta-models
+linked by reference. The trade-off is separation of concerns against the
+cost of linking models. 3. <strong>Who writes the model.</strong> OWL,
+TypeQL and PDDL are KR formalisms, and engineers need KR expertise to
+use them. DSLs give a concrete syntax, editor support and design-time
+validation, but they need the Eclipse/Java toolchain. PDDL in PLANTA has
+no numeric fluents, so quality attributes have to be discretised. Keep
+that as a limitation: the PLANTA guardrail forbids claiming numeric
+support.</p>
+<p><strong>P3. Comparing runtime reasoning: where it lives and when it
+runs.</strong></p>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 31%" />
+<col style="width: 58%" />
+</colgroup>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Where the reasoning runs</th>
+<th>When it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Metacontrol</td>
+<td>SWRL Horn rules plus a DL reasoner (Pellet)</td>
+<td>Reclassifies the ontology on each update</td>
+</tr>
+<tr>
+<td>ROSA</td>
+<td>TypeDB rules; the reasoner <em>is</em> the analyze step</td>
+<td>At query time</td>
+</tr>
+<tr>
+<td>PLANTA</td>
+<td>Derived predicates (stratified Datalog, closed-world)</td>
+<td>Once per search state inside the planner; the chapter adds selective
+re-evaluation (<code>SolveDerived</code>)</td>
+</tr>
+<tr>
+<td>Tactical Retreat</td>
+<td>Python interpreter over EMF objects</td>
+<td>On demand, as procedural code</td>
+</tr>
+</tbody>
+</table>
+<p>Two axes matter here: declarative vs procedural, and reasoning over
+the <em>current</em> state vs over <em>hypothetical</em> states.</p>
+<p><strong>P4. A taxonomy of reasoning problems.</strong> This is the
+strong point your note asks for. Define the classes and give each an
+example from the chapters:</p>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 21%" />
+<col style="width: 59%" />
+</colgroup>
+<thead>
+<tr>
+<th>Class</th>
+<th>Character</th>
+<th>Examples in the thesis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C1 Structural / classificatory</strong></td>
+<td>Monotonic, over a mostly static model</td>
+<td>Which function design solves which function; which actions need
+which functions; reachability between connected nodes
+(<code>connected_nodes</code>)</td>
+</tr>
+<tr>
+<td><strong>C2 Status from volatile monitoring data</strong></td>
+<td>Non-monotonic, closed-world, frequent updates</td>
+<td>Constraint violated now; node running (derived from <em>absence</em>
+of <code>end_time</code>); latest measurement</td>
+</tr>
+<tr>
+<td><strong>C3 Quantitative / functional evaluation</strong></td>
+<td>Arithmetic and aggregation over an expression tree</td>
+<td>Fuzzy RELAX satisfaction degrees (min/max/1−x, shoulder functions);
+argmax over timestamps</td>
+</tr>
+<tr>
+<td><strong>C4 Hypothetical / what-if</strong></td>
+<td>Reasoning over states that are not the current one</td>
+<td>Hypothetical satisfaction under tactic rule TR; planning over future
+states</td>
+</tr>
+<tr>
+<td><strong>C5 Selection / optimisation / search</strong></td>
+<td>Ranking, choosing among alternatives</td>
+<td>ROSA’s highest-priority configuration; CBR ranking that tries
+tactics one by one; the planner’s satisficing search</td>
+</tr>
+</tbody>
+</table>
+<p><strong>P5. Matching formalisms to classes.</strong> Use a fit table
+(✓ / partial / ✗). Expected pattern: - <strong>C1:</strong> rule-based
+KBs do well (OWL, TypeDB, derived predicates). - <strong>C2:</strong>
+works with CWA and negation-as-failure (TypeDB, PDDL). Hard with OWL,
+whose monotonic open world can’t retract facts. ⚠️ Check how MROS resets
+function grounding statuses before you claim this. -
+<strong>C3:</strong> a poor fit for rule languages. Each operator and
+case becomes its own rule, and min/max must be encoded through negation.
+- <strong>C4:</strong> a single-state KB has to store hypothetical
+states as data. A planner gets this for free from state progression,
+which is arguably <em>why</em> PLANTA moved to PDDL. -
+<strong>C5:</strong> handled outside the reasoner in every approach.</p>
+<p><strong>P6. Case study: TypeDB in Tactical Retreat.</strong> Give the
+symptom, then the mechanism for each class: - <strong>C2:</strong>
+<code>measurement_latest</code> is an argmax written with negation (now
+commented out in <code>context_model.tql:63</code>), and
+<code>running</code> was derived from a missing <code>end_time</code>.
+Both are non-monotonic derivations over data that grows and changes
+constantly. TypeDB recomputes them at query time on every question, so
+the cost grows with the history. Fix: let the monitors assert these
+facts directly (“latest non-inferred”, “Running no longer inferred”). -
+<strong>C3:</strong> fuzzy <code>and/or/not</code> and comparison rules
+grew into hundreds of lines. - <strong>C4:</strong>
+<code>discover_hypothetical_req_fulfillment.tql</code> holds about 100
+rule/function matches (my grep count; check the exact rule count before
+quoting it). - <strong>The general point:</strong> you can write these
+problems in Datalog, but backward chaining over a volatile, single-state
+database is the wrong way to compute them. The end state was a
+procedural KB.</p>
+<p>Optionally add a few numbers from your benchmark scripts (p50/p95
+before and after), clearly labelled as engineering measurements.</p>
+<p><strong>P7. Why ROSA didn’t hit this, and the trade-off.</strong> -
+ROSA’s questions are mostly C1, plus simple C2 threshold checks against
+a single current value. Its rule chains are short, and choosing a
+configuration (C5) already sits outside the rules. - Trade-off:
+declarative rules are inspectable and extensible (you add a rule, not
+code), and the reasoner can <em>be</em> the analyze step. Procedural
+reasoning is faster and more expressive, but the logic now lives in the
+interpreter, so you lose declarativity and can’t verify it as easily. -
+Lesson: a hybrid design. Use the KB for storage and C1/C2, and dedicated
+solvers for C3–C5 (a planner, a fuzzy evaluator, search). This ties to
+your KR&amp;R future-work bullet, which can then be sharpened. - Close
+with C5 to lead into the optimal-vs-satisficing note.</p>
+<h2 id="guardrails">Guardrails</h2>
+<ul>
+<li><strong>Reaction time vs reasoning cost.</strong> You may state that
+BT reacts about 10× faster than ROSA (in the ROSA ledger). Don’t say
+reasoning cost <em>causes</em> differences in mission performance. The
+PLANTA ledger forbids that inference.</li>
+<li><strong>Tactical Retreat’s reaction-time ranking</strong> (BT, TR,
+Metacontrol, ROSA) is still a paper-only result. Leave it out until the
+chapter is updated.</li>
+<li><strong>Don’t claim TypeDB “can’t” do C2–C4.</strong> It can express
+them; the claim is about efficiency and fit for volatile, hypothetical
+workloads. TypeDB 3.x replaced rules with functions. If you mention
+that, cite it and say which version you used.</li>
+</ul>
+<h2 id="questions-for-you">Questions for you</h2>
+<ol type="1">
+<li><strong>Which KB ran the Tactical Retreat evaluation runs?</strong>
+The Xtext procedural one, or TypeDB for some of them? The paper says
+neither.
+<ul>
+<li><strong>Answered (author, 2026-12-14):</strong> all of them used the
+procedural Xtext/EMF KB. TypeDB was removed from the paper.</li>
+</ul></li>
+<li><strong>Do you want numbers in P6</strong> (from
+<code>benchmark_queries.py</code>), or a qualitative account only?</li>
+<li><strong>Is the five-class taxonomy at the right grain?</strong> C2
+and C3 could be merged into “non-monotonic and numeric reasoning over
+streams”, and you could link it to the stream-reasoning literature
+(LARS, C-SPARQL).</li>
+<li><strong>Is this a subsection with tables, or prose only?</strong> A
+conclusion chapter can carry two compact tables. Without them, P2 and P5
+get long.</li>
+</ol>
+<p>Citations to consider (check each with <code>bib-check</code> before
+adding): the stratified-negation Datalog / DRed-style incremental view
+maintenance literature, Thiébaux et al. on PDDL axioms, stream
+reasoning, and the TypeDB 3 documentation on functions. Borgwardt et
+al. is already in the bib.</p>
+<p>Once you’ve settled these, I can turn the plan into an approved
+passage contract and draft one paragraph at a time with
+<code>/write-to-intent</code>.</p>
+</body>
+</html>

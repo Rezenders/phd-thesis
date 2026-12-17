@@ -1,5 +1,13 @@
 # TODOs
 
+1. Booktabs (all 98 remaining chktex warnings): 6 ROSA tables, 7 SUAVE tables and 9 PLANTA p-value/Wilcoxon tables use \hline and vertical rules. Converting them to \toprule/\midrule/\bottomrule would change how they all look; most other PLANTA tables already use booktabs. I can convert them, or turn this warning off in .chktexrc.
+2. Possible content errors in ROSA (not changed):
+   - "funcional requirement" in Table 3.2 should probably be "functional".
+   - "Distance inspected (s)" in the mission results table gives a distance in seconds.
+3. PLANTA scalability plots: the x-axis labels 800 and 900 overlap (printed page 87). The plot files are generated, so the fix belongs in navigation_planta: drop 900 from xtick.
+4. SUAVE function-designs table: it uses only about 9 of the 12.7 cm text width, so its first column wraps onto three lines. Widening that column would look better.
+5. Outside these chapters: cognitive_architecture.tex:12 has a \cite{} with an empty key.
+
 - URLs in this thesis have been archived on Archive.org. Their link target in digital editions refers
 to this timestamped version.
 

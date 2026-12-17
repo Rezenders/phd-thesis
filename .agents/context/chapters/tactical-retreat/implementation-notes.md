@@ -1,7 +1,8 @@
 # Tactical Retreat implementation notes
 
 Excerpt of the paper repo's `.agents/context/paper-model.md` (2026-11-05), paths
-rewritten to absolute workspace paths.
+rewritten to absolute workspace paths. Updated 2026-12-14: the paper's results come
+from the procedural (Xtext/EMF) knowledge base, and TypeDB is no longer part of the paper.
 
 ## Implementation References
 
@@ -9,12 +10,15 @@ Use implementation files as read-only ground truth when manuscript claims depend
 
 | What to verify | Where to look |
 |---|---|
-| Type names, relations, model structure | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/schemas/` |
-| Running example instances (paper's robot scenario) | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/schemas/relaxed/relaxed_paper_example.tql` |
-| Runtime behavior, interface method names | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/typedb_tactics/typedb_tactical_retreat_interface.py` |
+| Runtime behavior of the knowledge base used for all paper results | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/typedb_tactics/xtext_tactical_retreat_interface.py` (Python over Xtext/EMF models via JPype), `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/typedb_tactics/tactical_retreat_kb_xtext.py` (ROS 2 node) |
+| Historical TypeDB knowledge base (not in the paper; engineering experience only) | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/schemas/`, `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/typedb_tactics/typedb_tactical_retreat_interface.py` |
+| Running example instances in the old TypeQL form | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/schemas/relaxed/relaxed_paper_example.tql` |
 | Design notes and module overview | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/README.md`, `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/docs/agent-notes.md` |
 
 ## High-Risk Interfaces
+
+The naming notes below were written against the TypeDB implementation. When verifying
+behavior, check the procedural interface first.
 
 - `applicable_tactic_rules` (paper) vs `applicable_tactics` (implementation); `tactic_rule_target_node` (paper) vs `tactic_target_node` (implementation). The paper intentionally uses the more descriptive names.
 - `applicable_tactic_rules` selects rules whose target is the host node itself OR any node in `connected_nodes(host)`. The host-equality branch (`same_node(H,TN)`) is separate from reachability and easy to omit.

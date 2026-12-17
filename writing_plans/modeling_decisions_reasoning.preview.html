@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>modeling_decisions_reasoning</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
+  type="text/javascript"></script>
+</head>
+<body>
+<h1 id="modeling-decisions-and-runtime-reasoning-rough-plan">Modeling
+decisions and runtime reasoning: rough plan</h1>
+<p>Status: rough plan, nothing drafted. Target: the red note at
+`conclusion/conclusion.tex:34` (Discussion section). Earlier, longer
+version of this plan: `agents_dump/krr_modeling_discussion.md`.</p>
+<p><strong>Main message.</strong> It does not pay to solve every runtime
+question with symbolic reasoning. Use symbolic (declarative) reasoning
+for what it is good at and procedural code or a dedicated solver for the
+rest. Separation of concerns can survive this split, as long as the
+procedural parts are generic: written against the meta-models, never
+against one application.</p>
+<hr />
+<h2 id="taxonomy-of-runtime-reasoning-problems-with-some-formalism">1.
+Taxonomy of runtime reasoning problems (with some formalism)</h2>
+<h3 id="setting">1.1 Setting</h3>
+<ul>
+<li>At time <span class="math inline">\(t\)</span> the knowledge base
+holds a set of facts <span class="math inline">\(D_t\)</span>. Split it
+into a <strong>static part</strong> <span
+class="math inline">\(D^{s}\)</span> (the design-time model: functions,
+function designs, features, tactics, requirements) and a <strong>dynamic
+part</strong> <span class="math inline">\(D^{d}_t\)</span> (monitoring
+data: measurements, lifecycle states, component status).</li>
+<li><span class="math inline">\(H_t = \langle D^{d}_1, \dots, D^{d}_t
+\rangle\)</span> is the monitoring <strong>history</strong>. A KB that
+stores every timestamped measurement holds <span
+class="math inline">\(H_t\)</span> rather than only <span
+class="math inline">\(D^{d}_t\)</span>.</li>
+<li><span class="math inline">\(\Pi\)</span> is the set of inference
+rules (SWRL, TypeDB rules, PDDL derived predicates).</li>
+<li>A <strong>runtime reasoning problem</strong> is a query <span
+class="math inline">\(q\)</span> that the managing system asks in each
+MAPE-K cycle. The question is what the answer <span
+class="math inline">\(q(\cdot)\)</span> depends on, and what kind of
+object it returns.</li>
+<li><span class="math inline">\(\mathrm{adom}(D)\)</span> is the active
+domain: the constants that occur in <span
+class="math inline">\(D\)</span>. Plain Datalog only returns tuples over
+<span class="math inline">\(\mathrm{adom}(D)\)</span>, so it cannot
+invent new values.</li>
+<li><span class="math inline">\(\gamma(s, a)\)</span> is a
+state-transition function. It gives the state that follows from applying
+adaptation or action <span class="math inline">\(a\)</span> in state
+<span class="math inline">\(s\)</span>.</li>
+</ul>
+<h3 id="characterizing-properties">1.2 Characterizing properties</h3>
+<p>A reasoning problem can be described by the following properties:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Formal reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1 Monotone</td>
+<td><span class="math inline">\(D \subseteq D&#39; \Rightarrow q(D)
+\subseteq q(D&#39;)\)</span></td>
+</tr>
+<tr>
+<td>P2 Volatile input</td>
+<td><span class="math inline">\(q\)</span> depends on <span
+class="math inline">\(D^{d}_t\)</span>, which changes every cycle</td>
+</tr>
+<tr>
+<td>P3 History-dependent</td>
+<td><span class="math inline">\(q\)</span> depends on <span
+class="math inline">\(H_t\)</span>, not only on <span
+class="math inline">\(D_t\)</span> (aggregates over time)</td>
+</tr>
+<tr>
+<td>P4 Value-inventing</td>
+<td><span class="math inline">\(q\)</span> returns values outside <span
+class="math inline">\(\mathrm{adom}(D)\)</span> (arithmetic results,
+degrees in <span class="math inline">\([0,1]\)</span>)</td>
+</tr>
+<tr>
+<td>P5 Multi-state</td>
+<td><span class="math inline">\(q\)</span> is evaluated over states
+<span class="math inline">\(\gamma(D_t, a)\)</span> or <span
+class="math inline">\(\gamma^*(D_t, \pi)\)</span> that are not the
+current one</td>
+</tr>
+<tr>
+<td>P6 Optimizing</td>
+<td><span class="math inline">\(q\)</span> returns <span
+class="math inline">\(\arg\max_{x \in X} J(x)\)</span> or a ranking, not
+an entailed fact</td>
+</tr>
+</tbody>
+</table>
+<h3 id="classes">1.3 Classes</h3>
+<p><strong>C1 Structural entailment.</strong> <span
+class="math inline">\(q(D^{s})\)</span> is monotone and needs none of P2
+to P6. - Examples: which function designs solve a function; which
+actions need which functions; feature-model constraints; graph
+reachability (`connected_nodes`). - Good fit: Datalog, DL rules, derived
+predicates. Data complexity is polynomial, and since <span
+class="math inline">\(D^{s}\)</span> rarely changes, results could even
+be materialized once.</p>
+<p><strong>C2 Snapshot state derivation.</strong> <span
+class="math inline">\(q(D^{s} \cup D^{d}_t)\)</span> (P2), often
+non-monotonic (NAF, closed world). - Examples: constraint violated now;
+component unavailable; function grounding in error; “resolution feasible
+unless some reconfiguration is infeasible” (NAF by exception). - Fit:
+stratified Datalog is fine <em>if</em> the snapshot stays small.
+Recomputing everything at query time every cycle is affordable when
+<span class="math inline">\(|D^{d}_t|\)</span> is bounded. Under OWL’s
+open-world, monotone semantics it is awkward: facts cannot be retracted
+by inference.</p>
+<p><strong>C3 Temporal selection and aggregation.</strong> <span
+class="math inline">\(q(H_t)\)</span> (P3), typically an aggregate. -
+Example: <span class="math inline">\(\mathrm{latest}(m) =
+\arg\max_{\tau} \{ \tau \mid \mathrm{meas}(m, v, \tau) \in H_t
+\}\)</span>. In Datalog without aggregates it is written with negation:
+`latest(M,V,T) :- meas(M,V,T), not newer(M,T).` `newer(M,T) :-
+meas(M,<em>,T), meas(M,</em>,T2), T2 &gt; T.` Evaluated naively, this
+joins every measurement with every other one: <span
+class="math inline">\(O(n^2)\)</span> in the history length <span
+class="math inline">\(n\)</span> per measure, again on every query.
+Procedurally it is <span class="math inline">\(O(1)\)</span>: keep a
+pointer and update it on insert (incremental maintenance). - Rolling
+windows (Con2 in Tactical Retreat) belong here too. - Lesson: the cost
+grows with <em>time</em>, not with model size, so it only shows up in
+long runs.</p>
+<p><strong>C4 Quantitative evaluation (value invention).</strong> <span
+class="math inline">\(f : D_t \to \mathbb{R}\)</span> (P4), usually
+compositional over an expression tree. - Example: RELAX satisfaction
+degrees <span class="math inline">\(u_t(\hat\phi)\)</span> with <span
+class="math inline">\(\min\)</span>, <span
+class="math inline">\(\max\)</span>, <span class="math inline">\(1 -
+u\)</span> and fuzzy membership functions (triangular, shoulder). - In a
+rule language, every operator and case needs its own rule, values have
+to be invented through arithmetic built-ins, and <span
+class="math inline">\(\min/\max\)</span> over the children of a node has
+to be encoded through negation (the same quadratic pattern as C3). A
+recursive function computes it in one pass.</p>
+<p><strong>C5 Hypothetical reasoning (what-if, planning).</strong> <span
+class="math inline">\(q(\gamma(D_t, a))\)</span> for candidates <span
+class="math inline">\(a\)</span>, or the search for <span
+class="math inline">\(\pi\)</span> such that <span
+class="math inline">\(\gamma^*(D_t, \pi) \models G\)</span> (P5, often
+together with P4). - Example: the hypothetical satisfaction degree <span
+class="math inline">\(\hat u_t(\phi \mid TR)\)</span> under tactic rule
+<span class="math inline">\(TR\)</span>, i.e., “what would the
+satisfaction be if this tactic were applied?”; task and configuration
+planning in PLANTA. - A single-state KB has to <strong>reify</strong>
+the hypothetical states as data: copy the affected facts, tag them with
+a hypothesis id, and give every rule that hypothesis id as an extra
+parameter. The size grows as <span class="math inline">\(|A| \cdot
+|D|\)</span>, and the rules no longer read as domain knowledge. - A
+planner gets this for free: state progression, and derived predicates
+evaluated per state. With numeric effects (battery, velocity, degrees)
+it becomes <strong>numeric planning</strong>. - This is what we were
+effectively doing in TypeDB: planning with numeric fluents inside a
+database.</p>
+<p><strong>C6 Selection and optimization.</strong> <span
+class="math inline">\(\arg\max_{x \in X_{\text{feasible}}}
+J(x)\)</span>, or a ranking (P6). - Examples: ROSA’s highest-priority
+feasible configuration; Metacontrol’s best function design; Tactical
+Retreat’s CBR ranking (try tactics one by one); the planner’s
+satisficing search. - This is not an entailment problem. In every
+approach the KB supplies <span
+class="math inline">\(X_{\text{feasible}}\)</span> and something outside
+the rules makes the choice. - Links to the other red note (optimal vs
+satisficing).</p>
+<blockquote>
+<p>Note: the earlier version had 5 classes (C2/C3 together, C3 =
+“quantitative”, C4 = hypothetical). Here “temporal aggregation” is split
+from “snapshot derivation”, because the latest-measurement problem is
+the clearest example of the lesson.</p>
+</blockquote>
+<h3 id="rule-of-thumb-that-follows">1.4 Rule of thumb that follows</h3>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Class</th>
+<th>P1 mono</th>
+<th>P2 volatile</th>
+<th>P3 history</th>
+<th>P4 values</th>
+<th>P5 multi-state</th>
+<th>P6 optimize</th>
+<th>Suitable machinery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>✓</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Rules / DL / Datalog (declarative)</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>✗ (NAF)</td>
+<td>✓</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>Stratified rules, if the snapshot stays small</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>✗</td>
+<td>✓</td>
+<td>✓</td>
+<td>(✓)</td>
+<td></td>
+<td></td>
+<td>Procedural, incremental, or stream reasoning</td>
+</tr>
+<tr>
+<td>C4</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td></td>
+<td>Procedural functions (generic interpreter)</td>
+</tr>
+<tr>
+<td>C5</td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>(✓)</td>
+<td>✓</td>
+<td></td>
+<td>Planner (PDDL, numeric if needed) or procedural search</td>
+</tr>
+<tr>
+<td>C6</td>
+<td></td>
+<td></td>
+<td></td>
+<td>✓</td>
+<td>(✓)</td>
+<td>✓</td>
+<td>Search / optimization / planner</td>
+</tr>
+</tbody>
+</table>
+<p>Formulated as a principle (draft): <em>declarative rule-based
+reasoning fits queries that are entailment over the active domain of one
+slowly changing state (C1, small C2). Once a query depends on history
+(P3), invents values (P4), ranges over hypothetical states (P5) or
+optimizes (P6), a procedural or dedicated solver is more efficient and
+easier to write. Separation of concerns is kept if that solver reads the
+models and is not specific to an application.</em></p>
+<p>Possible hybrid pipeline for hypothetical fulfillment (the user’s
+idea): TypeDB stores the models and answers C1/C2 → generic procedural
+code evaluates the fuzzy satisfaction (C4) → the model is exported to
+PDDL (with numeric fluents) and a planner answers the what-if question
+(C5). This is close to what PLANTA does for OWL (OWL to PDDL, derived
+predicates).</p>
+<hr />
+<h2 id="paragraph-plan">2. Paragraph plan</h2>
+<h3 id="p1-framing-four-formalisms-one-question">P1 Framing: four
+formalisms, one question</h3>
+<ol type="1">
+<li>The thesis represented adaptation knowledge in four ways: OWL + SWRL
+(Metacontrol, SUAVE chapter), TypeQL/TypeDB (ROSA), PDDL with derived
+predicates (PLANTA), Xtext/EMF DSLs (Tactical Retreat).</li>
+<li>Each choice decides two things: what is modelled, and where and how
+the runtime reasoning happens.</li>
+<li>State the main lesson up front: not everything should be symbolic
+reasoning; reuse comes from separating application-specific models from
+generic reasoning, not from one formalism.</li>
+<li>Announce the structure: models → reasoning → classes of problems →
+TypeDB experience → lesson.</li>
+</ol>
+<p>Check / confirm: - [ ] Is Metacontrol “used in the thesis” or only a
+baseline/background (SUAVE chapter)? Phrase accordingly. - Metacontrol
+is used as the baseline for SUAVE. I did some work on it to make it work
+with it. I also have a demonstration paper about Metacontrol but it is
+not good enough to be a chapter. In addition, Im now the maintainer of
+Metacontrol and performed quite some investigation about it. So it is
+fair enough to include it in the discussion - [ ] Main claim must fit
+RQ1.1 wording and the thesis `do-not-say.md` (no general claims of
+solving reusability). - Not really, the introduction and the research
+questions are not final yet. The current state is an old draft. I will
+adjust the research questions later to make it fit with the conclusion
+chapter. I think that it is better to first write the conclusion then
+adjust the introduction</p>
+<h3 id="p2-comparing-the-models">P2 Comparing the models</h3>
+<ol type="1">
+<li>Table: formalism, world assumption, modelling primitives, modularity
+(one meta-model vs six), who writes the models, design-time validation,
+runtime update mechanism, tooling cost.</li>
+<li>Contrast A: open world (OWL) vs closed world (TypeQL queries, PDDL,
+EMF). Adaptation needs “no failure”, “not available” questions.</li>
+<li>Contrast B: granularity. TOMASys/ROSA have one integrated
+meta-model, PLANTA one merged PDDL domain, Tactical Retreat six separate
+meta-models linked by reference.</li>
+<li>Contrast C: usability for engineers. KR formalisms need KR
+expertise; DSLs give concrete syntax, editors and validation, at the
+cost of the Eclipse/Java toolchain.</li>
+<li>Limitation: PLANTA has no numeric fluents, so quality attributes are
+discretised.</li>
+</ol>
+<p>Check / confirm: - [ ] What does each approach’s runtime model
+actually store for measurements: last value only (ROSA?), history
+(Tactical Retreat)? - [ ] Does ROSA’s TypeDB schema validate models at
+design time beyond type checking? (Fair comparison with Xtext
+validation.) - [ ] Does Tactical Retreat (paper) present the DSLs as
+user-facing? Wording must match the chapter once updated. - (2026-12-14)
+The paper is final: read it instead of asking.
+<code>sections/background.tex:21</code> says users write the DSLs
+(Xtext, meta-models in EMF). - [ ] PLANTA: confirm “no numeric fluents”
+wording against `chapters/planta/` ledger.</p>
+<h3 id="p3-comparing-runtime-reasoning">P3 Comparing runtime
+reasoning</h3>
+<ol type="1">
+<li>Metacontrol: SWRL Horn rules + DL reasoner (Pellet); open world,
+monotone.</li>
+<li>ROSA: TypeDB rules, evaluated at query time; the reasoner
+<em>is</em> the analyze step.</li>
+<li>PLANTA: OWL axioms rewritten into derived predicates (stratified
+Datalog, closed world), evaluated per search state by the planner;
+selective re-evaluation (`SolveDerived`).</li>
+<li>Tactical Retreat: procedural Python over the EMF/Xtext runtime
+models (final implementation).</li>
+<li>Two axes: declarative vs procedural; one current state vs many
+hypothetical states.</li>
+</ol>
+<p>Check / confirm: - [ ] MROS: how are function grounding statuses
+reset between cycles (procedurally in Python? new ontology?). Needed for
+the open-world/non-monotonic claim. - [ ] MROS: does Pellet reclassify
+the whole ontology each cycle? Any timing data from SUAVE/ROSA
+comparisons? - [ ] ROSA: confirm the TypeDB version (2.x) and that rules
+are backward-chained at query time, with no materialization across
+transactions (TypeDB docs). - [ ] PLANTA: confirm derived predicates are
+re-evaluated per state, and the name of the selective re-evaluation
+algorithm in the supplement.</p>
+<h3 id="p4-taxonomy-of-reasoning-problems">P4 Taxonomy of reasoning
+problems</h3>
+<ol type="1">
+<li>Introduce the setting (<span class="math inline">\(D^{s}\)</span>,
+<span class="math inline">\(D^{d}_t\)</span>, <span
+class="math inline">\(H_t\)</span>, <span
+class="math inline">\(\Pi\)</span>, <span
+class="math inline">\(\gamma\)</span>) briefly, and the properties P1 to
+P6.</li>
+<li>Define C1 to C6, each with one example from a chapter.</li>
+<li>Possibly a compact table (class, defining property, example,
+suitable machinery).</li>
+</ol>
+<p>Check / confirm: - [ ] Decide on the granularity: 6 classes, or merge
+C3 into C2, or C4 into C5. - [ ] Is the formalism worth it in a
+conclusion chapter, or keep it in prose with one or two definitions? - [
+] Related taxonomies to cite or position against: stream reasoning
+(C-SPARQL, LARS), incremental view maintenance (DRed, RDFox), PDDL
+axioms (Thiébaux et al.), numeric planning complexity (Helmert 2002).
+Check each with `bib-check`. - [ ] Complexity statements (Datalog data
+complexity, numeric planning undecidability) need citations.</p>
+<h3 id="p5-mapping-formalisms-to-classes">P5 Mapping formalisms to
+classes</h3>
+<ol type="1">
+<li>Fit table (✓ / partial / ✗) for OWL+SWRL, TypeDB rules, PDDL derived
+predicates/planner, procedural code.</li>
+<li>C1: all rule-based approaches do well.</li>
+<li>C2: fine with closed world + NAF (TypeDB, PDDL); awkward in
+OWL.</li>
+<li>C3/C4: poor fit for rules (quadratic negation patterns, value
+invention); natural for procedural code.</li>
+<li>C5: needs states → planner; single-state KB must reify
+hypotheses.</li>
+<li>C6: always outside the rules, in every approach.</li>
+</ol>
+<p>Check / confirm: - [ ] Which classes does each thesis approach
+actually face? Map ROSA’s and Metacontrol’s runtime queries to C1 to C6
+(expected: mostly C1, C2, C6). - [ ] Does ROSA do any C3/C4 (e.g.,
+estimations, comparing measured vs constraint values) in rules?</p>
+<h3 id="p6-case-study-typedb-in-tactical-retreat">P6 Case study: TypeDB
+in Tactical Retreat</h3>
+<ol type="1">
+<li>Initial design: everything as TypeDB rules (latest measurement,
+running state, fuzzy evaluation, applicable/valid tactics, hypothetical
+fulfillment).</li>
+<li>Symptom: reasoning too slow; successive optimizations (make “latest”
+asserted instead of inferred, make “running” asserted, rewrite
+comparison rules).</li>
+<li>C3 example: latest measurement. Easy procedurally, grows with
+history as rules.</li>
+<li>C4 example: fuzzy satisfaction degrees as one rule per
+operator.</li>
+<li>C5 example: hypothetical fulfillment. Effectively numeric planning
+inside a database; complicated to model and not in the paper.</li>
+<li>Outcome: procedural KB over the Xtext/EMF models used for the
+paper.</li>
+<li>What could have been done instead: hybrid (procedural fuzzy
+evaluation + export to a planner), keeping separation of concerns.</li>
+</ol>
+<p>Check / confirm: - [ ] Frame as engineering experience, not a paper
+result (thesis `do-not-say.md`: no Tactical Retreat results until the
+chapter contains them). - (2026-12-14, author) The paper is complete and
+is the source of truth. All results use the procedural Xtext/EMF KB.
+TypeDB was removed from the paper, so the TypeDB story is engineering
+experience only. - [ ] Get rough numbers? `scripts/benchmark.py`,
+`scripts/benchmark_queries.py` in `typedb_tactics` (p50/p95, history
+length). Even one plot of query time vs number of measurements would
+support C3. - [ ] Count the rules in
+`discover_hypothetical_req_fulfillment.tql` (grep gave ~100
+rule/function matches) and `logical_expression.tql` if quoting sizes. -
+[ ] Evidence commits (`typedb_tactics`): 33f6756 (rules for
+performance), 6f310e0 (“latest non-inferred helped a lot”), d5a8663
+(comparison rule optimizations), 95ccd53 (“Running no longer inferred”),
+86df638 (perf of potential fulfillment), 8e087fc / 9da227b
+(procedural/Xtext alternative KB), e9c2274 (“states without rules”). - [
+] Which TypeDB version was used? If 2.x, mention that 3.x replaced rules
+with functions (cite docs), and whether that would change the
+conclusion. - [ ] Co-authorship: Elvin is first author of Tactical
+Retreat. Check he is fine with this being described in the thesis.</p>
+<h3 id="p7-why-rosa-did-not-hit-this-and-the-trade-off">P7 Why ROSA did
+not hit this, and the trade-off</h3>
+<ol type="1">
+<li>ROSA’s queries are mostly C1 and small C2 (threshold checks against
+current values); selection (C6) already sits outside the rules.</li>
+<li>Trade-off: declarative rules are inspectable, extensible (add a
+rule, not code), and close to verification; procedural is faster and
+more expressive but hides logic in code.</li>
+<li>Lesson / principle: symbolic for C1/C2, procedural or dedicated
+solvers for C3 to C6, with the procedural parts generic over the
+meta-models.</li>
+<li>Transition: C6 → optimal vs satisficing note; also sharpen the
+KR&amp;R future-work bullet.</li>
+</ol>
+<p>Check / confirm: - [ ] ROSA reaction time: allowed to say BT reacts
+~10× faster than ROSA; do not claim reasoning cost <em>causes</em>
+mission-performance differences. - [ ] Do not use Tactical Retreat’s
+reaction-time ranking until the chapter contains it. - [ ] Does the
+“procedural is generic” claim hold for the Xtext interface? Check
+`xtext_tactical_retreat_interface.py` for anything SUAVE- or
+testbed-specific.</p>
+<hr />
+<h2 id="open-questions">3. Open questions</h2>
+<ol type="1">
+<li>Placement: own subsection in Discussion, or split between Discussion
+(taxonomy, lesson) and Future work (hybrid pipeline)?</li>
+<li>How much formalism fits a conclusion chapter? Full P1 to P6 property
+definitions, or prose plus one table?</li>
+<li>Should the taxonomy be presented as a contribution of the thesis (“a
+classification of runtime reasoning problems in self-adaptive robotics”)
+or as a reflection? A contribution needs more grounding (literature
+positioning).</li>
+<li>Is “symbolic vs procedural” the right axis, or is it really
+“general-purpose reasoner vs dedicated solver”? A planner is symbolic
+too; the lesson might be “match the problem class to a specialised
+solver” rather than “less symbolic reasoning”.</li>
+<li>Does the lesson apply to Metacontrol and ROSA retroactively (e.g.,
+would ROSA’s configuration selection have been better as a
+planner/optimizer, which is what PLANTA does)? That would tie the
+chapters together nicely.</li>
+<li>Hypothetical fulfillment with numeric fluents: is there a concrete
+planner in mind (ENHSP, Metric-FF, OPTIC)? Only needed if it goes into
+future work.</li>
+<li>Should incremental reasoning (materialization with incremental
+maintenance, e.g., RDFox, stream reasoners) be mentioned as the
+“symbolic” answer to C3? It weakens “procedural is necessary” into
+“query-time backward chaining is the wrong evaluation strategy”.</li>
+<li>Should this connect to SUAVE’s limitations paragraph (no root-cause
+diagnosis, no trade-offs)? Diagnosis would be yet another class
+(abductive reasoning), possibly worth naming as future work.</li>
+</ol>
+</body>
+</html>

@@ -12,7 +12,14 @@ apply equally when a framing chapter summarizes that paper.
   final step on a discretized map.
 - Do not present the paper-chapters' contributions as solving TACA reusability in
   general. Each answers the research questions partially (introduction wording).
-- Do not describe Tactical Retreat results until the chapter contains them.
+- Describe Tactical Retreat results only as the paper states them. The paper is
+  complete (author, 2026-12-14) but not yet imported into the thesis. The source
+  of truth is `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/`; see
+  `chapters/tactical-retreat/README.md`.
+- Do not say the Tactical Retreat approach or its evaluation uses TypeDB. All paper
+  results come from the procedural knowledge base over the Xtext/EMF models. The
+  earlier TypeDB attempt may appear in framing chapters only as engineering
+  experience, not as a paper result.
 
 ## Fragile Phrasings
 

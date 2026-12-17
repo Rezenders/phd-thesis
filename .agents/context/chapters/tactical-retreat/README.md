@@ -1,12 +1,32 @@
 # Tactical Retreat chapter context
 
 - Thesis chapter: `cognitive_architecture/cognitive_architecture.tex` (label `rosa_eval`).
-  **Status: outline only.** The paper text has not been brought into the thesis.
+  The thesis file is still an outline because the paper has not been imported yet.
+- **Paper status (author, 2026-12-14): complete.** Methodology, evaluation and
+  results are final. Treat the paper as the source of truth for what the chapter
+  will contain. Do not ask the author to confirm Tactical Retreat content: read the
+  paper source or PDF instead.
+- Paper PDF: `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/build/tactical_retreat.pdf`.
 - Paper: "Tactical Retreat: Introducing New Adaptations by Leveraging Runtime Models"
   (`\approachname` = Tactical Retreat), in preparation for an Elsevier journal.
 - Paper repo (source of truth): `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/`
-  (entry `main_els_sc.tex`, sections in `sections/`).
-- Implementation: `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/`.
+  (entry `main_els_sc.tex`, job name `tactical_retreat`, sections in `sections/`).
+- Implementation: `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/`. See
+  `implementation-notes.md` for which files the paper's results come from.
+
+## Knowledge base used in the paper (author, 2026-12-14)
+
+- **All results in the paper were obtained with the procedural knowledge base**:
+  Python code operating on the Xtext/EMF runtime models through JPype
+  (`typedb_tactics/xtext_tactical_retreat_interface.py`,
+  `typedb_tactics/tactical_retreat_kb_xtext.py`).
+- **TypeDB was removed from the paper.** It appears only in related work (as ROSA's
+  implementation) and in commented-out text. Do not describe the Tactical Retreat
+  approach, implementation or evaluation as TypeDB-based.
+- The earlier TypeDB/TypeQL rule-based knowledge base (schemas in `schemas/`,
+  `typedb_tactical_retreat_interface.py`) is historical. The thesis may discuss it
+  only as engineering experience (e.g. the KR\&R discussion in the conclusion), never
+  as a result of the paper.
 
 ## Research questions (paper)
 
@@ -26,7 +46,8 @@ These differ from how `introduction/introduction.tex` describes the chapter
 
 Not ported: the paper repo's contributions, claim ledger, evaluation claims, and
 do-not-say files are empty placeholders there. Its `open-findings.md` is paper-review
-material. Populate this directory's claim files when the paper's evaluation settles.
+material. Until claim files exist here, take claim boundaries directly from the
+paper text (`sections/evaluation.tex`, `sections/discussion.tex`), which is final.
 
 ## Integration notes
 

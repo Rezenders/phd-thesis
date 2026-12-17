@@ -58,7 +58,7 @@ chktex -q dissertation.tex                              # optional lint, no base
 | 2 | `suave/suave.tex` | `suave` | SUAVE exemplar paper | thesis copy (paper published) |
 | 3 | `rosa/rosa.tex` | `rosa` | ROSA paper | thesis copy (paper accepted) |
 | 4 | `pddl/pddl.tex` + `pddl/sections/*.tex` | `pddl` | PLANTA paper and its electronic supplement | paper repo (generated) |
-| 5 | `cognitive_architecture/cognitive_architecture.tex` | `rosa_eval` | Tactical Retreat paper (currently an outline) | paper repo (not yet synced) |
+| 5 | `cognitive_architecture/cognitive_architecture.tex` | `rosa_eval` | Tactical Retreat paper (thesis file is an outline; paper complete, not yet imported) | paper repo (not yet synced) |
 | 6 | `conclusion/conclusion.tex` | `conclusion` | Conclusion and future work | thesis |
 | back | `cv/cv.tex`, `publications/publications.tex` | | CV and publication list | thesis |
 | sep. | `propositions.tex` | | TU Delft propositions | thesis |
@@ -91,7 +91,12 @@ paper. Edits to scientific content belong in the paper source, not the chapter.
 ### Tactical Retreat (`cognitive_architecture/`)
 
 - Paper repo: `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/` (entry `main_els_sc.tex`).
-- The thesis chapter is still an outline. No sync mechanism exists yet.
+- PDF: `~/ros_workspaces/suave_rebetmc_ws/tactical_retreat_overleaf/build/tactical_retreat.pdf`.
+- The paper is complete (methodology and results final, author 2026-12-14). The
+  thesis chapter is still an outline because the paper has not been imported yet.
+  No sync mechanism exists yet. Read the paper for anything about this chapter.
+- All paper results use the procedural Xtext/EMF knowledge base. TypeDB was removed
+  from the paper.
 
 ### SUAVE (`suave/`) and ROSA (`rosa/`)
 
@@ -112,5 +117,5 @@ propose code changes during thesis tasks.
 | SUAVE exemplar | `~/ros_workspaces/suave_rebetmc_ws/src/suave/` |
 | ROSA | `~/ros_workspaces/suave_rebetmc_ws/src/{rosa,suave_rosa,ros_typedb}/` (reference only; `~/ros_workspaces/rosa_3_ws/` is a later TypeDB 3 migration) |
 | PLANTA | `~/ros_workspaces/planta_ws/src/{suave_planta,navigation_planta,owl_to_pddl,pddl_tomasys,plansys2}/` |
-| Tactical Retreat | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/` |
+| Tactical Retreat | `~/ros_workspaces/suave_rebetmc_ws/src/typedb_tactics/` (paper results: `xtext_tactical_retreat_interface.py`; TypeDB files are historical) |
 | Thesis experiment data | `data/` (`*_experiment.csv`, `preprocess_data.py`) |
