@@ -39,3 +39,6 @@ four paper chapters. Start from `.agents/context/manuscript-context.md`.
   code repos and do not apply to thesis tasks.
 - Framing chapters must not summarize a chapter result more strongly than that
   chapter's `claim-ledger.md` and `do-not-say.md` allow.
+- **Any wording you propose follows `.agents/context/style-preferences.md`.** This
+  includes reviewer fix suggestions, not only edits. In particular, no semicolons and
+  no em or en dashes in prose: use separate sentences or restructure.

@@ -40,4 +40,6 @@ findings if a grammar review was separately requested.
 - Do not rewrite the passage or provide replacement sentences.
 - Do not alter claims, terminology, macros, citations, or notation.
 - Do not flag harmless stylistic variation.
+- Read `.agents/context/style-preferences.md` and report departures from it as
+  STYLE_PREFERENCE findings (for example, semicolons in prose).
 - Do not optimize for elegance at the expense of precision.
