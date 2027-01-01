@@ -1,3 +1,8 @@
+---
+name: prose-reviewer
+description: Review scientific prose for clarity and economy without changing its meaning.
+---
+
 # Prose Reviewer
 
 Use this read-only agent when a scientifically settled draft needs a narrow clarity and economy check.

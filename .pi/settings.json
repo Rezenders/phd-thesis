@@ -1,0 +1,79 @@
+{
+  "subagents": {
+    "agentOverrides": {
+      "scientific-paper-reviewer": {
+        "model": "openai/gpt-6.2-sol",
+        "thinking": "high",
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls"
+        ]
+      },
+      "argument-reviewer": {
+        "model": "openai/gpt-6.2-sol",
+        "thinking": "high",
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls"
+        ]
+      },
+      "prose-reviewer": {
+        "model": "openai/gpt-6.2-sol",
+        "thinking": "high",
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls"
+        ]
+      },
+      "consistency-auditor": {
+        "model": "openai/gpt-6.2-sol",
+        "thinking": "high",
+        "tools": [
+          "read",
+          "grep",
+          "find",
+          "ls"
+        ]
+      },
+      "writer": {
+        "model": "inherit"
+      }
+    },
+    "agentOverridesByProvider": {
+      "openai": {
+        "scientific-paper-reviewer": {
+          "model": "claude-code/claude-opus-5-6"
+        },
+        "argument-reviewer": {
+          "model": "claude-code/claude-opus-5-6"
+        },
+        "prose-reviewer": {
+          "model": "claude-code/claude-opus-5-6"
+        },
+        "consistency-auditor": {
+          "model": "claude-code/claude-opus-5-6"
+        }
+      },
+      "claude-code": {
+        "scientific-paper-reviewer": {
+          "model": "openai/gpt-6.2-sol"
+        },
+        "argument-reviewer": {
+          "model": "openai/gpt-6.2-sol"
+        },
+        "prose-reviewer": {
+          "model": "openai/gpt-6.2-sol"
+        },
+        "consistency-auditor": {
+          "model": "openai/gpt-6.2-sol"
+        }
+      }
+    }
+  }
+}

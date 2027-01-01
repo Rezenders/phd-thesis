@@ -163,7 +163,7 @@ All paths below are relative to `code_used_in_the_chapters/`.
 | PLANTA | `planta/downward_ros` | Fast Downward ROS 2 package and PlanSys2 plugin |
 | PLANTA | `planta/suave_planta` | PLANTA managing subsystem for SUAVE |
 | PLANTA | `planta/navigation_planta` | AGV navigation scalability experiments and Cámara et al. comparison |
-| Tactical Retreat | `tactical_retreat/tactical_retreat` | Knowledge base package `typedb_tactics` (kas-lab/typedb_tactics). Paper results: `typedb_tactics/xtext_tactical_retreat_interface.py`, `typedb_tactics/tactical_retreat_kb_xtext.py`. TypeDB schemas and `typedb_tactical_retreat_interface.py` are historical (engineering experience only) |
+| Tactical Retreat | `tactical_retreat/tactical_retreat` | Knowledge base package `typedb_tactics` (kas-lab/typedb_tactics). Paper results: `typedb_tactics/xtext_tactical_retreat_interface.py`, `typedb_tactics/tactical_retreat_kb_xtext.py`. **Ignore** the `.tql` schemas, `typedb_tactical_retreat_interface.py` and their tests: abandoned TypeDB attempt, not part of the approach. Do not use or mention them unless the author asks about that attempt |
 | Tactical Retreat | `tactical_retreat/tactical_retreat_models` | Ecore meta-models and Xtext DSL projects |
 | Tactical Retreat | `tactical_retreat/adapt_x` | Xtext-based adaptation engine (jars) |
 | Tactical Retreat | `tactical_retreat/aal` | AAL-ROS2: centralized architectural adaptation of ROS 2 nodes |

@@ -11,6 +11,13 @@ This project uses `.agents/` as the canonical shared workflow layer:
 
 Harness-specific directories such as `.claude/` and `.pi/` are adapters only. Prefer generated mirrors rather than divergent hand-maintained copies, especially for Overleaf-compatible repositories where symlinks are not supported. Reviewer and critic agents diagnose only; the writer uses an author-approved passage contract, human-approved findings, and at most one targeted revision. Follow `.agents/latex-safe-editing.md` for protected constructs, minimal diffs, and validation of approved edits.
 
+Prefer direct collaboration for routine manuscript work. When the author
+requests delegation or an applicable skill calls for it, prefer the matching
+role in `.agents/agents/` over a generic subagent, if the role is available.
+Keep reviews diagnostic and obtain the author's approval before editing
+manuscript files. If the role cannot be launched, follow the fallback in
+`.agents/HARNESS.md`.
+
 ## PhD Thesis Rules
 
 This repository is a PhD thesis (`dissertation.tex`) made of framing chapters and
@@ -29,6 +36,12 @@ four paper chapters. Start from `.agents/context/manuscript-context.md`.
   `tactical_retreat/config/`, `tactical_retreat/figures/`, `tactical_retreat/tables/`,
   `tactical_retreat/tikz/`). Imported once from the paper on 2026-12-17; do not run
   `tactical_retreat/import_from_paper.py` again. Same rules as for PLANTA.
+- **Ignore the Tactical Retreat TypeDB code.** Tactical Retreat does not use TypeDB. Its
+  knowledge base is procedural (Python over the Xtext/EMF runtime models). The leftover
+  `.tql` schemas, `typedb_tactical_retreat_interface.py` and their tests in
+  `code_used_in_the_chapters/tactical_retreat/tactical_retreat/` are an abandoned earlier
+  attempt. Do not search, cite, compare against, or mention them, unless the author asks
+  about that attempt. The package name `typedb_tactics` is only a legacy name.
 - **Build into `build-agent/`, never `build/`.** The author's VimTeX owns `build/`.
   Use `make BUILD=build-agent build-agent/dissertation.pdf`. Do not run `make clean`.
 - `\planta` means PLANTA everywhere in the thesis.

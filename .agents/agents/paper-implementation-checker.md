@@ -1,3 +1,8 @@
+---
+name: paper-implementation-checker
+description: Verify manuscript claims against the associated implementation or other technical artifacts.
+---
+
 # Paper Implementation Checker
 
 Use this agent when verifying whether a scientific manuscript claim matches an associated implementation, dataset, analysis script, protocol, or other technical artifact.

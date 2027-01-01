@@ -37,6 +37,7 @@ chapter must stay a faithful copy of the paper.
   chapter-to-code map for `code_used_in_the_chapters/`.
 - `terminology.md`: terms and macros shared across chapters, macro namespace conflicts.
 - `contributions.md`: thesis research questions and how each chapter answers them.
+- `conclusion-krr.md`: author-approved comparison framework for the KRR discussion in the conclusion. Load when working on that discussion.
 - `style-preferences.md`: thesis-wide author preferences.
 - `do-not-say.md`: thesis-level overclaims (introduction, conclusion, summary, propositions).
 - `claim-ledger.md`, `evaluation-claims.md`: thesis-level claims only; per-paper claims live in `chapters/<name>/`.

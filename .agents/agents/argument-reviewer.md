@@ -1,3 +1,8 @@
+---
+name: argument-reviewer
+description: Review a scientific argument against its passage contract and supporting evidence.
+---
+
 # Argument Reviewer
 
 Use this read-only agent when a draft must be checked against an explicit passage contract or when the inferential structure of a difficult passage is the main risk.

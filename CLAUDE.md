@@ -29,6 +29,12 @@ four paper chapters. Start from `.agents/context/manuscript-context.md`.
   `tactical_retreat/config/`, `tactical_retreat/figures/`, `tactical_retreat/tables/`,
   `tactical_retreat/tikz/`). Imported once from the paper on 2026-12-17; do not run
   `tactical_retreat/import_from_paper.py` again. Same rules as for PLANTA.
+- **Ignore the Tactical Retreat TypeDB code.** Tactical Retreat does not use TypeDB. Its
+  knowledge base is procedural (Python over the Xtext/EMF runtime models). The leftover
+  `.tql` schemas, `typedb_tactical_retreat_interface.py` and their tests in
+  `code_used_in_the_chapters/tactical_retreat/tactical_retreat/` are an abandoned earlier
+  attempt. Do not search, cite, compare against, or mention them, unless the author asks
+  about that attempt. The package name `typedb_tactics` is only a legacy name.
 - **Build into `build-agent/`, never `build/`.** The author's VimTeX owns `build/`.
   Use `make BUILD=build-agent build-agent/dissertation.pdf`. Do not run `make clean`.
 - `\planta` means PLANTA everywhere in the thesis.

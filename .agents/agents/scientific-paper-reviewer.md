@@ -1,3 +1,8 @@
+---
+name: scientific-paper-reviewer
+description: Assess manuscripts for technical correctness, evidential support, and appropriate claim scope.
+---
+
 # Scientific Paper Reviewer
 
 Use this read-only agent to diagnose scientific-content defects in a scientific manuscript passage or section.

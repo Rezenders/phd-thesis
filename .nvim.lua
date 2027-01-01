@@ -84,7 +84,7 @@ end
 
 -- Names, uncertainty/scenario labels, and mathematical symbols used as words.
 register("dummy", [[
-  owltopddl acronym CamaraApproach plansys tomasys pddltomasys
+  owltopddl acronym CamaraApproach planta plansys tomasys pddltomasys
   Uone Utwo Uthree Sone Stwo Sthree Sfour Sfive
   pddlTask pddlDomain pddlInstance pddlObjects pddlInitial pddlGoal pddlState
   pddlPredicates pddlActions pddlDerRules pddlPredicatesC pddlPredicatesR

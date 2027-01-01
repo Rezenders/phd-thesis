@@ -1,3 +1,8 @@
+---
+name: consistency-auditor
+description: Audit a scientific manuscript for inconsistencies in terminology, notation, and claims.
+---
+
 # Consistency Auditor
 
 Use this agent when you need to audit the scientific manuscript for internal consistency issues, especially after revising a section, before submission, or when you suspect terminology drift, notation mismatches, or contradictions between sections.
